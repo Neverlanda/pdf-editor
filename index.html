@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PDF 빈 페이지 템플릿 생성기 (삼성 노트용)</title>
+  <title>PDF 빈 페이지 & 스캔 맞춤 생성기</title>
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <style>
     :root {
@@ -368,14 +368,196 @@
       flex-direction: column;
       gap: 6px;
     }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 14px;
+    }
+
+    .tab-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #475569;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #cbd5e1;
+      color: #1e293b;
+    }
+
+    .tab-btn.active .tab-badge {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .scan-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .scan-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scan-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+
+    .scan-thumb-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scan-thumb {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transition: transform 0.15s ease;
+    }
+
+    .scan-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .scan-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .scan-dim {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .scan-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .icon-btn:active {
+      background: #e2e8f0;
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .icon-btn.danger {
+      color: #b91c1c;
+    }
+
+    .option-group {
+      margin-top: 14px;
+    }
+
+    .option-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="card">
-      <h1>PDF 빈 페이지 템플릿 생성기</h1>
+      <h1>PDF 빈 페이지 & 스캔 맞춤 생성기</h1>
       <p class="subtitle">
-        PDF의 첫 페이지(또는 지정한 페이지)와 크기·비율이 완전히 똑같은 빈 PDF 또는 빈 이미지를 만들어 삼성 노트 템플릿으로 등록할 수 있습니다.
+        기준 PDF의 페이지 크기·비율에 맞춰 빈 템플릿 페이지를 만들거나, 크기가 제각각인 스캔 사진 여러 장을 기준 PDF 크기로 자동 조절해 PDF로 묶을 수 있습니다.
       </p>
     </div>
 
@@ -452,6 +634,16 @@
       </div>
     </div>
 
+    <div id="modeTabs" class="tabs hidden" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="blank" role="tab" aria-selected="true">
+        빈 페이지 만들기
+      </button>
+      <button type="button" class="tab-btn" data-tab="scan" role="tab" aria-selected="false">
+        스캔 사진 → PDF
+        <span id="scanCountBadge" class="tab-badge">0</span>
+      </button>
+    </div>
+
     <div id="exportCard" class="card hidden">
       <h2>3. 빈 페이지 만들기</h2>
       <div class="action-stack">
@@ -468,12 +660,61 @@
       <div id="actionStatus" class="status-box"></div>
     </div>
 
+    <div id="scanCard" class="card hidden">
+      <h2>3. 스캔 사진 첨부 & 크기 맞춤 PDF 만들기</h2>
+      <label id="scanDropzone" class="dropzone" for="scanInput">
+        <span class="dropzone-title">여기를 눌러 스캔 사진 여러 장 추가</span>
+        <span class="dropzone-sub">크기가 제각각이어도 위에서 확인한 기준 PDF 크기에 맞춰 자동 조절됩니다</span>
+      </label>
+      <input id="scanInput" type="file" accept="image/*" multiple />
+
+      <div id="scanListHeader" class="scan-list-header hidden">
+        <span id="scanSummaryText">첨부된 사진 0장</span>
+        <button id="clearScansBtn" type="button" class="chip-btn" style="padding: 6px 10px; font-size: 0.82rem;">
+          전체 삭제
+        </button>
+      </div>
+      <div id="scanList" class="scan-list"></div>
+
+      <div class="option-group">
+        <div class="option-label">사진 크기 맞춤 방식</div>
+        <div class="bg-options" id="fitModeOptions">
+          <button type="button" class="bg-option active" data-fit="contain">비율 유지 맞춤</button>
+          <button type="button" class="bg-option" data-fit="cover">페이지 꽉 채우기</button>
+          <button type="button" class="bg-option" data-fit="stretch">강제 채우기</button>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <div class="option-label">페이지 여백</div>
+        <div class="bg-options" id="marginOptions">
+          <button type="button" class="bg-option active" data-margin="0">0mm (여백 없음)</button>
+          <button type="button" class="bg-option" data-margin="5">5mm</button>
+          <button type="button" class="bg-option" data-margin="10">10mm</button>
+        </div>
+      </div>
+
+      <label class="toggle-row">
+        <input id="autoOrientCheckbox" type="checkbox" />
+        <span>사진 방향이 기준 페이지와 다르면 자동 90° 회전</span>
+      </label>
+
+      <div class="action-stack" style="margin-top: 16px;">
+        <button id="buildScanPdfBtn" type="button" class="btn btn-primary" disabled>
+          스캔 사진만 PDF로 저장
+        </button>
+        <button id="mergeScanPdfBtn" type="button" class="btn btn-secondary" disabled>
+          원본 PDF 뒤에 스캔 붙여서 저장
+        </button>
+      </div>
+      <div id="scanActionStatus" class="status-box"></div>
+    </div>
+
     <div class="card">
-      <h2>삼성 노트 적용 방법</h2>
+      <h2>사용 방법</h2>
       <ol class="guide-list">
-        <li>위에서 <strong>[빈 1페이지 PDF 저장]</strong>(또는 이미지 저장)을 눌러 태블릿에 저장합니다.</li>
-        <li>삼성 노트에서 필기 중인 노트를 열고, 오른쪽 위 <strong>더보기(⋮) → 페이지 템플릿</strong>을 누릅니다.</li>
-        <li><strong>PDF</strong>(또는 이미지) 추가 버튼(<strong>+</strong>)을 눌러 방금 저장한 빈 페이지 파일을 선택하면, 원본 PDF와 크기가 딱 맞는 빈 페이지를 계속 추가할 수 있습니다.</li>
+        <li><strong>빈 페이지 템플릿:</strong> [빈 페이지 만들기] 탭에서 <strong>[빈 1페이지 PDF 저장]</strong>을 누른 뒤, 삼성 노트 <strong>더보기(⋮) → 페이지 템플릿</strong>에 추가하세요.</li>
+        <li><strong>스캔 사진 PDF 변환:</strong> [스캔 사진 → PDF] 탭에서 휴대폰으로 찍은 스캔 사진을 여러 장 올리면, 기준 PDF 페이지 크기와 비율에 맞게 자동 조절된 PDF를 바로 저장할 수 있습니다.</li>
       </ol>
     </div>
   </div>
@@ -510,12 +751,35 @@
     const copyPngBtn = document.getElementById("copyPngBtn");
     const actionStatus = document.getElementById("actionStatus");
 
+    const modeTabs = document.getElementById("modeTabs");
+    const scanCountBadge = document.getElementById("scanCountBadge");
+    const scanCard = document.getElementById("scanCard");
+    const scanDropzone = document.getElementById("scanDropzone");
+    const scanInput = document.getElementById("scanInput");
+    const scanListHeader = document.getElementById("scanListHeader");
+    const scanSummaryText = document.getElementById("scanSummaryText");
+    const clearScansBtn = document.getElementById("clearScansBtn");
+    const scanList = document.getElementById("scanList");
+    const fitModeOptions = document.getElementById("fitModeOptions");
+    const marginOptions = document.getElementById("marginOptions");
+    const autoOrientCheckbox = document.getElementById("autoOrientCheckbox");
+    const buildScanPdfBtn = document.getElementById("buildScanPdfBtn");
+    const mergeScanPdfBtn = document.getElementById("mergeScanPdfBtn");
+    const scanActionStatus = document.getElementById("scanActionStatus");
+
     let loadedPdfDoc = null;
     let sourceFileBaseName = "document";
     let currentPageNum = 1;
     let totalPages = 0;
     let currentPageSize = null;
     let selectedBg = "#ffffff";
+
+    let activeTab = "blank";
+    let scanItems = [];
+    let scanIdSeq = 0;
+    let selectedFitMode = "contain";
+    let selectedMarginMm = 0;
+    let isGeneratingScanPdf = false;
 
     function showStatus(el, type, text) {
       el.className = `status-box ${type}`;
@@ -649,7 +913,8 @@
         totalPagesLabel.textContent = `/ ${totalPages} 페이지`;
 
         configCard.classList.remove("hidden");
-        exportCard.classList.remove("hidden");
+        modeTabs.classList.remove("hidden");
+        syncModeVisibility();
         updatePageDetails();
 
         showStatus(fileStatus, "info", `불러오기 완료: ${file.name} (총 ${totalPages}페이지)`);
@@ -657,7 +922,9 @@
         console.error(err);
         loadedPdfDoc = null;
         configCard.classList.add("hidden");
+        modeTabs.classList.add("hidden");
         exportCard.classList.add("hidden");
+        scanCard.classList.add("hidden");
         showStatus(
           fileStatus,
           "error",
@@ -832,6 +1099,463 @@
           "warn",
           "클립보드 복사가 거부되었거나 지원되지 않는 브라우저입니다. [저장] 버튼을 이용해 주세요."
         );
+      }
+    });
+
+    function syncModeVisibility() {
+      if (!loadedPdfDoc) {
+        exportCard.classList.add("hidden");
+        scanCard.classList.add("hidden");
+        return;
+      }
+      exportCard.classList.toggle("hidden", activeTab !== "blank");
+      scanCard.classList.toggle("hidden", activeTab !== "scan");
+    }
+
+    function setActiveTab(tab) {
+      activeTab = tab;
+      modeTabs.querySelectorAll(".tab-btn").forEach((btn) => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-selected", String(isActive));
+      });
+      syncModeVisibility();
+    }
+
+    function updateScanButtonsState() {
+      const disabled = isGeneratingScanPdf || scanItems.length === 0 || !currentPageSize;
+      buildScanPdfBtn.disabled = disabled;
+      mergeScanPdfBtn.disabled = disabled;
+      scanCountBadge.textContent = String(scanItems.length);
+    }
+
+    function renderScanList() {
+      scanList.innerHTML = "";
+      scanListHeader.classList.toggle("hidden", scanItems.length === 0);
+      scanSummaryText.textContent = `첨부된 사진 ${scanItems.length}장`;
+
+      scanItems.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "scan-item";
+
+        const thumbWrap = document.createElement("div");
+        thumbWrap.className = "scan-thumb-wrap";
+        const thumbImg = document.createElement("img");
+        thumbImg.className = "scan-thumb";
+        thumbImg.src = item.previewUrl;
+        thumbImg.alt = item.name;
+        if (item.rotation !== 0) {
+          thumbImg.style.transform = `rotate(${item.rotation}deg)`;
+        }
+        thumbWrap.appendChild(thumbImg);
+
+        const meta = document.createElement("div");
+        meta.className = "scan-meta";
+        const nameEl = document.createElement("div");
+        nameEl.className = "scan-name";
+        nameEl.textContent = `#${index + 1} ${item.name}`;
+        const dimEl = document.createElement("div");
+        dimEl.className = "scan-dim";
+        const rotNote = item.rotation !== 0 ? ` · ${item.rotation}° 회전` : "";
+        dimEl.textContent = `${item.width} × ${item.height} px${rotNote}`;
+        meta.appendChild(nameEl);
+        meta.appendChild(dimEl);
+
+        const actions = document.createElement("div");
+        actions.className = "scan-actions";
+
+        const rotateBtn = document.createElement("button");
+        rotateBtn.type = "button";
+        rotateBtn.className = "icon-btn";
+        rotateBtn.title = "90° 회전";
+        rotateBtn.textContent = "↻";
+        rotateBtn.addEventListener("click", () => {
+          item.rotation = (item.rotation + 90) % 360;
+          renderScanList();
+        });
+
+        const upBtn = document.createElement("button");
+        upBtn.type = "button";
+        upBtn.className = "icon-btn";
+        upBtn.title = "위로 이동";
+        upBtn.textContent = "↑";
+        upBtn.disabled = index === 0;
+        upBtn.addEventListener("click", () => {
+          if (index === 0) return;
+          const temp = scanItems[index - 1];
+          scanItems[index - 1] = scanItems[index];
+          scanItems[index] = temp;
+          renderScanList();
+        });
+
+        const downBtn = document.createElement("button");
+        downBtn.type = "button";
+        downBtn.className = "icon-btn";
+        downBtn.title = "아래로 이동";
+        downBtn.textContent = "↓";
+        downBtn.disabled = index === scanItems.length - 1;
+        downBtn.addEventListener("click", () => {
+          if (index >= scanItems.length - 1) return;
+          const temp = scanItems[index + 1];
+          scanItems[index + 1] = scanItems[index];
+          scanItems[index] = temp;
+          renderScanList();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "icon-btn danger";
+        delBtn.title = "삭제";
+        delBtn.textContent = "✕";
+        delBtn.addEventListener("click", () => {
+          URL.revokeObjectURL(item.previewUrl);
+          scanItems.splice(index, 1);
+          renderScanList();
+        });
+
+        actions.appendChild(rotateBtn);
+        actions.appendChild(upBtn);
+        actions.appendChild(downBtn);
+        actions.appendChild(delBtn);
+
+        row.appendChild(thumbWrap);
+        row.appendChild(meta);
+        row.appendChild(actions);
+        scanList.appendChild(row);
+      });
+
+      updateScanButtonsState();
+    }
+
+    async function loadImageSource(file) {
+      if (typeof createImageBitmap === "function") {
+        try {
+          const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+          return {
+            source: bitmap,
+            width: bitmap.width,
+            height: bitmap.height,
+            cleanup: () => bitmap.close(),
+          };
+        } catch (err) {
+          // 폴백: HTMLImageElement로 로드
+        }
+      }
+
+      const objectUrl = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = () => reject(new Error("이미지를 디코딩하지 못했습니다."));
+          el.src = objectUrl;
+        });
+        return {
+          source: img,
+          width: img.naturalWidth || img.width,
+          height: img.naturalHeight || img.height,
+          cleanup: () => URL.revokeObjectURL(objectUrl),
+        };
+      } catch (err) {
+        URL.revokeObjectURL(objectUrl);
+        throw err;
+      }
+    }
+
+    async function handleScanFiles(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      clearStatus(scanActionStatus);
+
+      const imageFiles = Array.from(fileList).filter((file) =>
+        file.type.startsWith("image/") || /\.(jpe?g|png|webp|bmp|gif)$/i.test(file.name)
+      );
+
+      if (imageFiles.length === 0) {
+        showStatus(scanActionStatus, "error", "이미지 파일(JPG, PNG, WEBP 등)만 추가할 수 있습니다.");
+        return;
+      }
+
+      let addedCount = 0;
+      for (const file of imageFiles) {
+        const previewUrl = URL.createObjectURL(file);
+        try {
+          const decoded = await loadImageSource(file);
+          const width = decoded.width;
+          const height = decoded.height;
+          decoded.cleanup();
+
+          scanItems.push({
+            id: ++scanIdSeq,
+            file,
+            name: file.name,
+            width,
+            height,
+            rotation: 0,
+            previewUrl,
+          });
+          addedCount += 1;
+        } catch (err) {
+          console.error(err);
+          URL.revokeObjectURL(previewUrl);
+        }
+      }
+
+      renderScanList();
+      if (addedCount > 0) {
+        showStatus(scanActionStatus, "info", `스캔 사진 ${addedCount}장을 추가했습니다.`);
+      } else {
+        showStatus(scanActionStatus, "error", "선택한 이미지를 불러오지 못했습니다.");
+      }
+    }
+
+    async function prepareImageForPdf(item, targetW, targetH) {
+      const decoded = await loadImageSource(item.file);
+      try {
+        let rot = item.rotation;
+        const pageIsLandscape = targetW > targetH + 1;
+        const pageIsPortrait = targetH > targetW + 1;
+
+        if (autoOrientCheckbox.checked && (pageIsLandscape || pageIsPortrait)) {
+          const rotatedW = rot === 90 || rot === 270 ? decoded.height : decoded.width;
+          const rotatedH = rot === 90 || rot === 270 ? decoded.width : decoded.height;
+          const imgIsLandscape = rotatedW > rotatedH + 1;
+          const imgIsPortrait = rotatedH > rotatedW + 1;
+          if ((pageIsLandscape && imgIsPortrait) || (pageIsPortrait && imgIsLandscape)) {
+            rot = (rot + 90) % 360;
+          }
+        }
+
+        const isSwapped = rot === 90 || rot === 270;
+        const effW = isSwapped ? decoded.height : decoded.width;
+        const effH = isSwapped ? decoded.width : decoded.height;
+
+        const maxDim = selectedFitMode === "cover" ? 3200 : 2400;
+        const downscale = Math.min(1, maxDim / Math.max(decoded.width, decoded.height));
+        const scaledW = Math.max(1, Math.round(decoded.width * downscale));
+        const scaledH = Math.max(1, Math.round(decoded.height * downscale));
+        const rotW = isSwapped ? scaledH : scaledW;
+        const rotH = isSwapped ? scaledW : scaledH;
+
+        const fillBg = selectedBg === "transparent" ? "#ffffff" : selectedBg;
+
+        const rotCanvas = document.createElement("canvas");
+        rotCanvas.width = rotW;
+        rotCanvas.height = rotH;
+        const rotCtx = rotCanvas.getContext("2d");
+        rotCtx.fillStyle = fillBg;
+        rotCtx.fillRect(0, 0, rotW, rotH);
+        rotCtx.save();
+        rotCtx.translate(rotW / 2, rotH / 2);
+        rotCtx.rotate((rot * Math.PI) / 180);
+        rotCtx.drawImage(decoded.source, -scaledW / 2, -scaledH / 2, scaledW, scaledH);
+        rotCtx.restore();
+
+        const marginPt = Math.min(selectedMarginMm / PT_TO_MM, Math.min(targetW, targetH) * 0.25);
+        const availW = Math.max(1, targetW - marginPt * 2);
+        const availH = Math.max(1, targetH - marginPt * 2);
+
+        let finalCanvas = rotCanvas;
+        let drawX = marginPt;
+        let drawY = marginPt;
+        let drawW = availW;
+        let drawH = availH;
+
+        if (selectedFitMode === "contain") {
+          const fitScale = Math.min(availW / effW, availH / effH);
+          drawW = effW * fitScale;
+          drawH = effH * fitScale;
+          drawX = marginPt + (availW - drawW) / 2;
+          drawY = marginPt + (availH - drawH) / 2;
+        } else if (selectedFitMode === "cover") {
+          const targetRatio = availW / availH;
+          const imgRatio = rotW / rotH;
+          let srcX = 0;
+          let srcY = 0;
+          let srcW = rotW;
+          let srcH = rotH;
+
+          if (imgRatio > targetRatio) {
+            srcW = Math.max(1, Math.round(rotH * targetRatio));
+            srcX = Math.floor((rotW - srcW) / 2);
+          } else if (imgRatio < targetRatio) {
+            srcH = Math.max(1, Math.round(rotW / targetRatio));
+            srcY = Math.floor((rotH - srcH) / 2);
+          }
+
+          const outScale = Math.min(1, 2400 / Math.max(srcW, srcH));
+          const outW = Math.max(1, Math.round(srcW * outScale));
+          const outH = Math.max(1, Math.round(srcH * outScale));
+
+          const cropCanvas = document.createElement("canvas");
+          cropCanvas.width = outW;
+          cropCanvas.height = outH;
+          const cropCtx = cropCanvas.getContext("2d");
+          cropCtx.fillStyle = fillBg;
+          cropCtx.fillRect(0, 0, outW, outH);
+          cropCtx.drawImage(rotCanvas, srcX, srcY, srcW, srcH, 0, 0, outW, outH);
+          finalCanvas = cropCanvas;
+        }
+
+        const jpgBlob = await new Promise((resolve, reject) => {
+          finalCanvas.toBlob(
+            (blob) => {
+              if (blob) resolve(blob);
+              else reject(new Error("스캔 이미지 변환에 실패했습니다."));
+            },
+            "image/jpeg",
+            0.88
+          );
+        });
+        const jpgBytes = await jpgBlob.arrayBuffer();
+
+        return { jpgBytes, drawX, drawY, drawW, drawH };
+      } finally {
+        decoded.cleanup();
+      }
+    }
+
+    async function appendScanPagesToPdf(outDoc, onProgress) {
+      const targetW = currentPageSize.width;
+      const targetH = currentPageSize.height;
+
+      for (let i = 0; i < scanItems.length; i++) {
+        if (onProgress) onProgress(i + 1, scanItems.length);
+        const prepared = await prepareImageForPdf(scanItems[i], targetW, targetH);
+        const jpgImage = await outDoc.embedJpg(prepared.jpgBytes);
+        const page = outDoc.addPage([targetW, targetH]);
+
+        if (selectedBg !== "transparent") {
+          const { r, g, b } = hexToRgb01(selectedBg);
+          page.drawRectangle({
+            x: 0,
+            y: 0,
+            width: targetW,
+            height: targetH,
+            color: PDFLib.rgb(r, g, b),
+          });
+        }
+
+        page.drawImage(jpgImage, {
+          x: prepared.drawX,
+          y: prepared.drawY,
+          width: prepared.drawW,
+          height: prepared.drawH,
+        });
+      }
+    }
+
+    async function buildScanOnlyPdfBlob(onProgress) {
+      const outDoc = await PDFLib.PDFDocument.create();
+      await appendScanPagesToPdf(outDoc, onProgress);
+      const bytes = await outDoc.save();
+      return new Blob([bytes], { type: "application/pdf" });
+    }
+
+    async function buildMergedPdfBlob(onProgress) {
+      const outDoc = await PDFLib.PDFDocument.create();
+      const copiedPages = await outDoc.copyPages(loadedPdfDoc, loadedPdfDoc.getPageIndices());
+      copiedPages.forEach((p) => outDoc.addPage(p));
+      await appendScanPagesToPdf(outDoc, onProgress);
+      const bytes = await outDoc.save();
+      return new Blob([bytes], { type: "application/pdf" });
+    }
+
+    modeTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest("button.tab-btn");
+      if (!btn) return;
+      setActiveTab(btn.dataset.tab);
+    });
+
+    scanInput.addEventListener("change", (e) => {
+      const files = e.target.files;
+      handleScanFiles(files);
+      scanInput.value = "";
+    });
+
+    scanDropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      scanDropzone.classList.add("dragover");
+    });
+
+    scanDropzone.addEventListener("dragleave", () => {
+      scanDropzone.classList.remove("dragover");
+    });
+
+    scanDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      scanDropzone.classList.remove("dragover");
+      const files = e.dataTransfer && e.dataTransfer.files;
+      handleScanFiles(files);
+    });
+
+    clearScansBtn.addEventListener("click", () => {
+      scanItems.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+      scanItems = [];
+      clearStatus(scanActionStatus);
+      renderScanList();
+    });
+
+    fitModeOptions.addEventListener("click", (e) => {
+      const btn = e.target.closest("button.bg-option");
+      if (!btn) return;
+      fitModeOptions.querySelectorAll(".bg-option").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+      selectedFitMode = btn.dataset.fit;
+    });
+
+    marginOptions.addEventListener("click", (e) => {
+      const btn = e.target.closest("button.bg-option");
+      if (!btn) return;
+      marginOptions.querySelectorAll(".bg-option").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+      selectedMarginMm = Number(btn.dataset.margin) || 0;
+    });
+
+    buildScanPdfBtn.addEventListener("click", async () => {
+      if (isGeneratingScanPdf || scanItems.length === 0 || !currentPageSize) return;
+      isGeneratingScanPdf = true;
+      updateScanButtonsState();
+      try {
+        const blob = await buildScanOnlyPdfBlob((cur, total) => {
+          showStatus(scanActionStatus, "warn", `스캔 사진 처리 중... (${cur} / ${total})`);
+        });
+        const filename = `${sourceFileBaseName}_p${currentPageNum}_scans.pdf`;
+        triggerDownload(blob, filename);
+        showStatus(scanActionStatus, "info", `저장 완료: ${filename} (${scanItems.length}페이지)`);
+      } catch (err) {
+        console.error(err);
+        showStatus(scanActionStatus, "error", "스캔 사진 PDF를 만드는 중 오류가 발생했습니다.");
+      } finally {
+        isGeneratingScanPdf = false;
+        updateScanButtonsState();
+      }
+    });
+
+    mergeScanPdfBtn.addEventListener("click", async () => {
+      if (isGeneratingScanPdf || scanItems.length === 0 || !currentPageSize || !loadedPdfDoc) return;
+      isGeneratingScanPdf = true;
+      updateScanButtonsState();
+      try {
+        const blob = await buildMergedPdfBlob((cur, total) => {
+          showStatus(scanActionStatus, "warn", `원본 PDF에 스캔 합치는 중... (${cur} / ${total})`);
+        });
+        const filename = `${sourceFileBaseName}_merged.pdf`;
+        triggerDownload(blob, filename);
+        showStatus(
+          scanActionStatus,
+          "info",
+          `저장 완료: ${filename} (원본 ${totalPages} + 스캔 ${scanItems.length}페이지)`
+        );
+      } catch (err) {
+        console.error(err);
+        showStatus(
+          scanActionStatus,
+          "error",
+          "원본 PDF가 암호 등으로 보호되어 합치기에 실패했습니다. [스캔 사진만 PDF로 저장]을 이용해 주세요."
+        );
+      } finally {
+        isGeneratingScanPdf = false;
+        updateScanButtonsState();
       }
     });
   </script>
