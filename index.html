@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PDF 빈 페이지 & 스캔 맞춤 생성기</title>
+  <title>PDF 빈 페이지 · 스캔 맞춤 · 통이미지 생성기</title>
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <style>
     :root {
       --bg: #f3f5fa;
@@ -371,8 +372,8 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       background: #e2e8f0;
       padding: 5px;
       border-radius: 14px;
@@ -381,8 +382,8 @@
     .tab-btn {
       border: none;
       border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 0.94rem;
+      padding: 11px 8px;
+      font-size: 0.9rem;
       font-weight: 700;
       color: #475569;
       background: transparent;
@@ -390,8 +391,16 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
+      text-align: center;
       transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    @media (max-width: 480px) {
+      .tab-btn {
+        font-size: 0.82rem;
+        padding: 10px 6px;
+      }
     }
 
     .tab-btn.active {
@@ -550,14 +559,51 @@
       height: 18px;
       accent-color: var(--primary);
     }
+
+    .info-banner {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+
+    .progress-wrap {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.15s ease;
+    }
+
+    .progress-text {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="card">
-      <h1>PDF 빈 페이지 & 스캔 맞춤 생성기</h1>
+      <h1>PDF 빈 페이지 · 스캔 맞춤 · 통이미지 생성기</h1>
       <p class="subtitle">
-        기준 PDF의 페이지 크기·비율에 맞춰 빈 템플릿 페이지를 만들거나, 크기가 제각각인 스캔 사진 여러 장을 기준 PDF 크기로 자동 조절해 PDF로 묶을 수 있습니다.
+        기준 PDF 크기에 맞춘 빈 템플릿 생성, 제각각인 스캔 사진 크기 맞춤, 그리고 필기·주석을 합쳐 텍스트 없는 통이미지 PDF로 내보내는 기능을 한곳에서 사용할 수 있습니다.
       </p>
     </div>
 
@@ -569,6 +615,19 @@
       </label>
       <input id="pdfInput" type="file" accept="application/pdf,.pdf" />
       <div id="fileStatus" class="status-box"></div>
+    </div>
+
+    <div id="modeTabs" class="tabs hidden" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="blank" role="tab" aria-selected="true">
+        빈 페이지
+      </button>
+      <button type="button" class="tab-btn" data-tab="scan" role="tab" aria-selected="false">
+        스캔 사진 → PDF
+        <span id="scanCountBadge" class="tab-badge">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="flatten" role="tab" aria-selected="false">
+        통이미지 PDF
+      </button>
     </div>
 
     <div id="configCard" class="card hidden">
@@ -632,16 +691,6 @@
           </label>
         </div>
       </div>
-    </div>
-
-    <div id="modeTabs" class="tabs hidden" role="tablist">
-      <button type="button" class="tab-btn active" data-tab="blank" role="tab" aria-selected="true">
-        빈 페이지 만들기
-      </button>
-      <button type="button" class="tab-btn" data-tab="scan" role="tab" aria-selected="false">
-        스캔 사진 → PDF
-        <span id="scanCountBadge" class="tab-badge">0</span>
-      </button>
     </div>
 
     <div id="exportCard" class="card hidden">
@@ -710,17 +759,61 @@
       <div id="scanActionStatus" class="status-box"></div>
     </div>
 
+    <div id="flattenCard" class="card hidden">
+      <h2>2. 전체 페이지 통이미지 PDF 변환</h2>
+      <div id="flattenSummaryNote" class="info-banner">
+        필기·주석을 각 페이지 이미지에 합치고 텍스트 레이어를 완전히 제거해 NotebookLM / Gemini 등에서 필기가 다른 슬라이드로 분리되는 문제를 해결합니다.
+      </div>
+
+      <div class="option-group">
+        <div class="option-label">변환 화질</div>
+        <div class="bg-options" id="flattenQualityOptions">
+          <button type="button" class="bg-option" data-quality="compact">저용량</button>
+          <button type="button" class="bg-option active" data-quality="standard">표준 (권장)</button>
+          <button type="button" class="bg-option" data-quality="high">고화질</button>
+        </div>
+      </div>
+
+      <div id="flattenProgressWrap" class="progress-wrap hidden">
+        <div class="progress-track">
+          <div id="flattenProgressBar" class="progress-bar"></div>
+        </div>
+        <div id="flattenProgressText" class="progress-text">0 / 0 페이지 변환 중...</div>
+      </div>
+
+      <div class="action-stack" style="margin-top: 16px;">
+        <button id="buildFlattenPdfBtn" type="button" class="btn btn-primary" disabled>
+          전체 페이지 통이미지 PDF로 저장
+        </button>
+        <button id="cancelFlattenBtn" type="button" class="btn btn-outline hidden">
+          변환 중단
+        </button>
+      </div>
+      <div id="flattenActionStatus" class="status-box"></div>
+    </div>
+
     <div class="card">
       <h2>사용 방법</h2>
       <ol class="guide-list">
-        <li><strong>빈 페이지 템플릿:</strong> [빈 페이지 만들기] 탭에서 <strong>[빈 1페이지 PDF 저장]</strong>을 누른 뒤, 삼성 노트 <strong>더보기(⋮) → 페이지 템플릿</strong>에 추가하세요.</li>
+        <li><strong>빈 페이지 템플릿:</strong> [빈 페이지] 탭에서 <strong>[빈 1페이지 PDF 저장]</strong>을 누른 뒤, 삼성 노트 <strong>더보기(⋮) → 페이지 템플릿</strong>에 추가하세요.</li>
         <li><strong>스캔 사진 PDF 변환:</strong> [스캔 사진 → PDF] 탭에서 휴대폰으로 찍은 스캔 사진을 여러 장 올리면, 기준 PDF 페이지 크기와 비율에 맞게 자동 조절된 PDF를 바로 저장할 수 있습니다.</li>
+        <li><strong>통이미지 PDF 변환:</strong> [통이미지 PDF] 탭에서 필기가 포함된 PDF 전체를 슬라이드별 한 장의 이미지로 구워 텍스트 레이어 없이 새 PDF로 저장합니다.</li>
       </ol>
     </div>
   </div>
 
   <script>
     const PT_TO_MM = 25.4 / 72;
+    const PDFJS_ASSET_BASE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174";
+    const FLATTEN_PRESETS = {
+      compact: { dpi: 110, jpegQuality: 0.78, maxLongSide: 1600 },
+      standard: { dpi: 150, jpegQuality: 0.85, maxLongSide: 2200 },
+      high: { dpi: 200, jpegQuality: 0.90, maxLongSide: 2800 },
+    };
+
+    if (typeof pdfjsLib !== "undefined") {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = `${PDFJS_ASSET_BASE}/build/pdf.worker.min.js`;
+    }
 
     const pdfInput = document.getElementById("pdfInput");
     const dropzone = document.getElementById("dropzone");
@@ -767,7 +860,18 @@
     const mergeScanPdfBtn = document.getElementById("mergeScanPdfBtn");
     const scanActionStatus = document.getElementById("scanActionStatus");
 
+    const flattenCard = document.getElementById("flattenCard");
+    const flattenSummaryNote = document.getElementById("flattenSummaryNote");
+    const flattenQualityOptions = document.getElementById("flattenQualityOptions");
+    const flattenProgressWrap = document.getElementById("flattenProgressWrap");
+    const flattenProgressBar = document.getElementById("flattenProgressBar");
+    const flattenProgressText = document.getElementById("flattenProgressText");
+    const buildFlattenPdfBtn = document.getElementById("buildFlattenPdfBtn");
+    const cancelFlattenBtn = document.getElementById("cancelFlattenBtn");
+    const flattenActionStatus = document.getElementById("flattenActionStatus");
+
     let loadedPdfDoc = null;
+    let loadedPdfBytes = null;
     let sourceFileBaseName = "document";
     let currentPageNum = 1;
     let totalPages = 0;
@@ -780,6 +884,9 @@
     let selectedFitMode = "contain";
     let selectedMarginMm = 0;
     let isGeneratingScanPdf = false;
+    let selectedFlattenQuality = "standard";
+    let isFlatteningPdf = false;
+    let cancelFlattenRequested = false;
 
     function showStatus(el, type, text) {
       el.className = `status-box ${type}`;
@@ -902,29 +1009,38 @@
 
       try {
         const buffer = await file.arrayBuffer();
-        const doc = await PDFLib.PDFDocument.load(buffer, { ignoreEncryption: true });
+        const pdfBytes = new Uint8Array(buffer);
+        const doc = await PDFLib.PDFDocument.load(pdfBytes, { ignoreEncryption: true });
 
         loadedPdfDoc = doc;
+        loadedPdfBytes = pdfBytes;
         totalPages = doc.getPageCount();
         sourceFileBaseName = file.name.replace(/\.pdf$/i, "") || "document";
         currentPageNum = 1;
 
         pageNumberInput.max = String(totalPages);
         totalPagesLabel.textContent = `/ ${totalPages} 페이지`;
+        flattenSummaryNote.textContent =
+          `총 ${totalPages}페이지의 슬라이드와 필기·주석을 각 페이지 1장의 이미지로 합치고, 텍스트 레이어는 모두 제거해 새 PDF로 저장합니다.`;
+        clearStatus(flattenActionStatus);
 
         configCard.classList.remove("hidden");
         modeTabs.classList.remove("hidden");
         syncModeVisibility();
         updatePageDetails();
+        updateFlattenButtonsState();
 
         showStatus(fileStatus, "info", `불러오기 완료: ${file.name} (총 ${totalPages}페이지)`);
       } catch (err) {
         console.error(err);
         loadedPdfDoc = null;
+        loadedPdfBytes = null;
         configCard.classList.add("hidden");
         modeTabs.classList.add("hidden");
         exportCard.classList.add("hidden");
         scanCard.classList.add("hidden");
+        flattenCard.classList.add("hidden");
+        updateFlattenButtonsState();
         showStatus(
           fileStatus,
           "error",
@@ -1104,12 +1220,16 @@
 
     function syncModeVisibility() {
       if (!loadedPdfDoc) {
+        configCard.classList.add("hidden");
         exportCard.classList.add("hidden");
         scanCard.classList.add("hidden");
+        flattenCard.classList.add("hidden");
         return;
       }
+      configCard.classList.toggle("hidden", activeTab === "flatten");
       exportCard.classList.toggle("hidden", activeTab !== "blank");
       scanCard.classList.toggle("hidden", activeTab !== "scan");
+      flattenCard.classList.toggle("hidden", activeTab !== "flatten");
     }
 
     function setActiveTab(tab) {
@@ -1531,6 +1651,165 @@
       }
     });
 
+    function updateFlattenButtonsState() {
+      buildFlattenPdfBtn.disabled = isFlatteningPdf || !loadedPdfBytes;
+    }
+
+    function updateFlattenProgress(current, total) {
+      const pct = total > 0 ? Math.round((current / total) * 100) : 0;
+      flattenProgressBar.style.width = `${pct}%`;
+      flattenProgressText.textContent = `${current} / ${total} 페이지 변환 중... (${pct}%)`;
+    }
+
+    async function buildFlattenedImagePdfBlob(onProgress) {
+      if (typeof pdfjsLib === "undefined") {
+        throw new Error("PDF_JS_MISSING");
+      }
+
+      const preset = FLATTEN_PRESETS[selectedFlattenQuality] || FLATTEN_PRESETS.standard;
+      const loadingTask = pdfjsLib.getDocument({
+        data: loadedPdfBytes.slice(),
+        cMapUrl: `${PDFJS_ASSET_BASE}/cmaps/`,
+        cMapPacked: true,
+        standardFontDataUrl: `${PDFJS_ASSET_BASE}/standard_fonts/`,
+      });
+
+      let pdfJsDoc = null;
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+
+      try {
+        pdfJsDoc = await loadingTask.promise;
+        const outDoc = await PDFLib.PDFDocument.create();
+        const pageCount = pdfJsDoc.numPages;
+
+        for (let pageNum = 1; pageNum <= pageCount; pageNum++) {
+          if (cancelFlattenRequested) {
+            throw new Error("FLATTEN_CANCELLED");
+          }
+          if (onProgress) onProgress(pageNum, pageCount);
+
+          const pdfPage = await pdfJsDoc.getPage(pageNum);
+          try {
+            const baseViewport = pdfPage.getViewport({ scale: 1 });
+            const renderScale = Math.min(
+              preset.dpi / 72,
+              preset.maxLongSide / Math.max(baseViewport.width, baseViewport.height)
+            );
+            const renderViewport = pdfPage.getViewport({ scale: Math.max(0.1, renderScale) });
+
+            canvas.width = Math.max(1, Math.round(renderViewport.width));
+            canvas.height = Math.max(1, Math.round(renderViewport.height));
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            await pdfPage.render({
+              canvasContext: ctx,
+              viewport: renderViewport,
+              annotationMode: pdfjsLib.AnnotationMode ? pdfjsLib.AnnotationMode.ENABLE : 1,
+            }).promise;
+
+            const jpgBlob = await new Promise((resolve, reject) => {
+              canvas.toBlob(
+                (blob) => {
+                  if (blob) resolve(blob);
+                  else reject(new Error("페이지 이미지 변환에 실패했습니다."));
+                },
+                "image/jpeg",
+                preset.jpegQuality
+              );
+            });
+
+            const jpgBytes = await jpgBlob.arrayBuffer();
+            const embeddedImg = await outDoc.embedJpg(jpgBytes);
+            const newPage = outDoc.addPage([baseViewport.width, baseViewport.height]);
+            newPage.drawImage(embeddedImg, {
+              x: 0,
+              y: 0,
+              width: baseViewport.width,
+              height: baseViewport.height,
+            });
+          } finally {
+            pdfPage.cleanup();
+          }
+        }
+
+        const outBytes = await outDoc.save();
+        return new Blob([outBytes], { type: "application/pdf" });
+      } finally {
+        canvas.width = 0;
+        canvas.height = 0;
+        if (pdfJsDoc) {
+          await pdfJsDoc.destroy();
+        }
+      }
+    }
+
+    flattenQualityOptions.addEventListener("click", (e) => {
+      const btn = e.target.closest("button.bg-option");
+      if (!btn || isFlatteningPdf) return;
+      flattenQualityOptions.querySelectorAll(".bg-option").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+      selectedFlattenQuality = btn.dataset.quality;
+    });
+
+    cancelFlattenBtn.addEventListener("click", () => {
+      if (!isFlatteningPdf) return;
+      cancelFlattenRequested = true;
+      cancelFlattenBtn.disabled = true;
+      showStatus(flattenActionStatus, "warn", "변환 중단을 요청했습니다. 현재 페이지를 마친 뒤 중단합니다...");
+    });
+
+    buildFlattenPdfBtn.addEventListener("click", async () => {
+      if (isFlatteningPdf || !loadedPdfBytes) return;
+
+      isFlatteningPdf = true;
+      cancelFlattenRequested = false;
+      updateFlattenButtonsState();
+      flattenProgressWrap.classList.remove("hidden");
+      cancelFlattenBtn.classList.remove("hidden");
+      cancelFlattenBtn.disabled = false;
+      updateFlattenProgress(0, totalPages);
+      showStatus(flattenActionStatus, "warn", "전체 페이지를 이미지로 변환하는 중입니다...");
+
+      try {
+        const blob = await buildFlattenedImagePdfBlob((cur, total) => {
+          updateFlattenProgress(cur, total);
+        });
+        const filename = `${sourceFileBaseName}_flat_images.pdf`;
+        triggerDownload(blob, filename);
+        showStatus(
+          flattenActionStatus,
+          "info",
+          `저장 완료: ${filename} (총 ${totalPages}페이지, 텍스트 없는 통이미지 PDF)`
+        );
+      } catch (err) {
+        if (err && err.message === "FLATTEN_CANCELLED") {
+          showStatus(flattenActionStatus, "warn", "통이미지 PDF 변환이 중단되었습니다.");
+        } else if (err && err.message === "PDF_JS_MISSING") {
+          showStatus(
+            flattenActionStatus,
+            "error",
+            "PDF 렌더링 라이브러리(PDF.js)를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요."
+          );
+        } else {
+          console.error(err);
+          showStatus(
+            flattenActionStatus,
+            "error",
+            "통이미지 PDF 변환 중 오류가 발생했습니다. 화질을 낮추거나 파일 상태를 확인해 주세요."
+          );
+        }
+      } finally {
+        isFlatteningPdf = false;
+        cancelFlattenRequested = false;
+        cancelFlattenBtn.classList.add("hidden");
+        cancelFlattenBtn.disabled = false;
+        flattenProgressWrap.classList.add("hidden");
+        updateFlattenButtonsState();
+      }
+    });
+
     mergeScanPdfBtn.addEventListener("click", async () => {
       if (isGeneratingScanPdf || scanItems.length === 0 || !currentPageSize || !loadedPdfDoc) return;
       isGeneratingScanPdf = true;
@@ -1556,6 +1835,165 @@
       } finally {
         isGeneratingScanPdf = false;
         updateScanButtonsState();
+      }
+    });
+
+    function updateFlattenButtonsState() {
+      buildFlattenPdfBtn.disabled = isFlatteningPdf || !loadedPdfBytes;
+    }
+
+    function updateFlattenProgress(current, total) {
+      const pct = total > 0 ? Math.round((current / total) * 100) : 0;
+      flattenProgressBar.style.width = `${pct}%`;
+      flattenProgressText.textContent = `${current} / ${total} 페이지 변환 중... (${pct}%)`;
+    }
+
+    async function buildFlattenedImagePdfBlob(onProgress) {
+      if (typeof pdfjsLib === "undefined") {
+        throw new Error("PDF_JS_MISSING");
+      }
+
+      const preset = FLATTEN_PRESETS[selectedFlattenQuality] || FLATTEN_PRESETS.standard;
+      const loadingTask = pdfjsLib.getDocument({
+        data: loadedPdfBytes.slice(),
+        cMapUrl: `${PDFJS_ASSET_BASE}/cmaps/`,
+        cMapPacked: true,
+        standardFontDataUrl: `${PDFJS_ASSET_BASE}/standard_fonts/`,
+      });
+
+      let pdfJsDoc = null;
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+
+      try {
+        pdfJsDoc = await loadingTask.promise;
+        const outDoc = await PDFLib.PDFDocument.create();
+        const pageCount = pdfJsDoc.numPages;
+
+        for (let pageNum = 1; pageNum <= pageCount; pageNum++) {
+          if (cancelFlattenRequested) {
+            throw new Error("FLATTEN_CANCELLED");
+          }
+          if (onProgress) onProgress(pageNum, pageCount);
+
+          const pdfPage = await pdfJsDoc.getPage(pageNum);
+          try {
+            const baseViewport = pdfPage.getViewport({ scale: 1 });
+            const renderScale = Math.min(
+              preset.dpi / 72,
+              preset.maxLongSide / Math.max(baseViewport.width, baseViewport.height)
+            );
+            const renderViewport = pdfPage.getViewport({ scale: Math.max(0.1, renderScale) });
+
+            canvas.width = Math.max(1, Math.round(renderViewport.width));
+            canvas.height = Math.max(1, Math.round(renderViewport.height));
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            await pdfPage.render({
+              canvasContext: ctx,
+              viewport: renderViewport,
+              annotationMode: pdfjsLib.AnnotationMode ? pdfjsLib.AnnotationMode.ENABLE : 1,
+            }).promise;
+
+            const jpgBlob = await new Promise((resolve, reject) => {
+              canvas.toBlob(
+                (blob) => {
+                  if (blob) resolve(blob);
+                  else reject(new Error("페이지 이미지 변환에 실패했습니다."));
+                },
+                "image/jpeg",
+                preset.jpegQuality
+              );
+            });
+
+            const jpgBytes = await jpgBlob.arrayBuffer();
+            const embeddedImg = await outDoc.embedJpg(jpgBytes);
+            const newPage = outDoc.addPage([baseViewport.width, baseViewport.height]);
+            newPage.drawImage(embeddedImg, {
+              x: 0,
+              y: 0,
+              width: baseViewport.width,
+              height: baseViewport.height,
+            });
+          } finally {
+            pdfPage.cleanup();
+          }
+        }
+
+        const outBytes = await outDoc.save();
+        return new Blob([outBytes], { type: "application/pdf" });
+      } finally {
+        canvas.width = 0;
+        canvas.height = 0;
+        if (pdfJsDoc) {
+          await pdfJsDoc.destroy();
+        }
+      }
+    }
+
+    flattenQualityOptions.addEventListener("click", (e) => {
+      const btn = e.target.closest("button.bg-option");
+      if (!btn || isFlatteningPdf) return;
+      flattenQualityOptions.querySelectorAll(".bg-option").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+      selectedFlattenQuality = btn.dataset.quality;
+    });
+
+    cancelFlattenBtn.addEventListener("click", () => {
+      if (!isFlatteningPdf) return;
+      cancelFlattenRequested = true;
+      cancelFlattenBtn.disabled = true;
+      showStatus(flattenActionStatus, "warn", "변환 중단을 요청했습니다. 현재 페이지를 마친 뒤 중단합니다...");
+    });
+
+    buildFlattenPdfBtn.addEventListener("click", async () => {
+      if (isFlatteningPdf || !loadedPdfBytes) return;
+
+      isFlatteningPdf = true;
+      cancelFlattenRequested = false;
+      updateFlattenButtonsState();
+      flattenProgressWrap.classList.remove("hidden");
+      cancelFlattenBtn.classList.remove("hidden");
+      cancelFlattenBtn.disabled = false;
+      updateFlattenProgress(0, totalPages);
+      showStatus(flattenActionStatus, "warn", "전체 페이지를 이미지로 변환하는 중입니다...");
+
+      try {
+        const blob = await buildFlattenedImagePdfBlob((cur, total) => {
+          updateFlattenProgress(cur, total);
+        });
+        const filename = `${sourceFileBaseName}_flat_images.pdf`;
+        triggerDownload(blob, filename);
+        showStatus(
+          flattenActionStatus,
+          "info",
+          `저장 완료: ${filename} (총 ${totalPages}페이지, 텍스트 없는 통이미지 PDF)`
+        );
+      } catch (err) {
+        if (err && err.message === "FLATTEN_CANCELLED") {
+          showStatus(flattenActionStatus, "warn", "통이미지 PDF 변환이 중단되었습니다.");
+        } else if (err && err.message === "PDF_JS_MISSING") {
+          showStatus(
+            flattenActionStatus,
+            "error",
+            "PDF 렌더링 라이브러리(PDF.js)를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요."
+          );
+        } else {
+          console.error(err);
+          showStatus(
+            flattenActionStatus,
+            "error",
+            "통이미지 PDF 변환 중 오류가 발생했습니다. 화질을 낮추거나 파일 상태를 확인해 주세요."
+          );
+        }
+      } finally {
+        isFlatteningPdf = false;
+        cancelFlattenRequested = false;
+        cancelFlattenBtn.classList.add("hidden");
+        cancelFlattenBtn.disabled = false;
+        flattenProgressWrap.classList.add("hidden");
+        updateFlattenButtonsState();
       }
     });
   </script>
