@@ -1507,6 +1507,25 @@
       const port1 = channel.port1;
       const chunkSize = 1024 * 1024;
       let offset = 0;
+      let fetchHit = false;
+      let fetchCheckTimer = null;
+      let maxCleanupTimer = null;
+
+      const iframe = document.createElement("iframe");
+      iframe.style.display = "none";
+      const cleanupIframe = () => {
+        if (fetchCheckTimer) {
+          clearTimeout(fetchCheckTimer);
+          fetchCheckTimer = null;
+        }
+        if (maxCleanupTimer) {
+          clearTimeout(maxCleanupTimer);
+          maxCleanupTimer = null;
+        }
+        if (iframe.parentNode) {
+          iframe.remove();
+        }
+      };
 
       const ackPromise = new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
@@ -1523,10 +1542,21 @@
             return;
           }
 
+          if (msg.type === "FETCH_HIT") {
+            fetchHit = true;
+            if (fetchCheckTimer) {
+              clearTimeout(fetchCheckTimer);
+              fetchCheckTimer = null;
+            }
+            appendLog("INFO", scope, `sw.js 스트림 가로채기 성공 (FETCH_HIT): ${filename}`);
+            return;
+          }
+
           if (msg.type === "PULL") {
             if (offset >= bytes.byteLength) {
               port1.postMessage({ type: "END" });
               appendLog("INFO", scope, `스트리밍 저장 전송 완료: ${filename} (${formatBytes(bytes.byteLength)})`);
+              cleanupIframe();
               try {
                 port1.close();
               } catch (_) {}
@@ -1541,6 +1571,7 @@
 
           if (msg.type === "CANCEL") {
             appendLog("WARN", scope, `스트리밍 저장이 취소됨: ${filename} (${formatBytes(offset)}/${formatBytes(bytes.byteLength)})`);
+            cleanupIframe();
             try {
               port1.close();
             } catch (_) {}
@@ -1567,13 +1598,16 @@
         scopeBase
       ).href;
 
-      const a = document.createElement("a");
-      a.href = downloadUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      appendLog("INFO", scope, `스트리밍 다운로드 시작: ${filename} (${formatBytes(bytes.byteLength)})`);
+      fetchCheckTimer = setTimeout(() => {
+        if (!fetchHit) {
+          appendLog("WARN", scope, "3초 내에 sw.js가 다운로드 요청을 가로채지 못했습니다 (구버전 캐시/미활성 가능성).");
+        }
+      }, 3000);
+      maxCleanupTimer = setTimeout(cleanupIframe, 300000);
+
+      iframe.src = downloadUrl;
+      document.body.appendChild(iframe);
+      appendLog("INFO", scope, `스트리밍 다운로드 시작 (iframe): ${filename} (${formatBytes(bytes.byteLength)})`);
     }
 
     async function downloadPdfBytesSafely(bytes, filename, scope) {

@@ -93,6 +93,17 @@ self.addEventListener("fetch", (event) => {
   let pendingResolve = null;
   let pendingReject = null;
   const queuedMessages = [];
+  let resolveStreamDone = null;
+  const streamDonePromise = new Promise((resolve) => {
+    resolveStreamDone = resolve;
+  });
+  const finishStream = () => {
+    if (resolveStreamDone) {
+      const done = resolveStreamDone;
+      resolveStreamDone = null;
+      done();
+    }
+  };
 
   port.onmessage = (msgEvent) => {
     const msg = msgEvent.data;
@@ -115,35 +126,49 @@ self.addEventListener("fetch", (event) => {
     }
   };
 
+  try {
+    port.postMessage({ type: "FETCH_HIT" });
+  } catch (_) {}
+
   const stream = new ReadableStream({
     async pull(controller) {
-      port.postMessage({ type: "PULL" });
-      const msg =
-        queuedMessages.length > 0
-          ? queuedMessages.shift()
-          : await new Promise((resolve, reject) => {
-              pendingResolve = resolve;
-              pendingReject = reject;
-            });
+      try {
+        port.postMessage({ type: "PULL" });
+        const msg =
+          queuedMessages.length > 0
+            ? queuedMessages.shift()
+            : await new Promise((resolve, reject) => {
+                pendingResolve = resolve;
+                pendingReject = reject;
+              });
 
-      if (!msg || msg.type === "END") {
+        if (!msg || msg.type === "END") {
+          try {
+            port.close();
+          } catch (_) {}
+          finishStream();
+          controller.close();
+          return;
+        }
+
+        if (msg.type === "CHUNK") {
+          const chunk = msg.chunk instanceof Uint8Array ? msg.chunk : new Uint8Array(msg.chunk);
+          controller.enqueue(chunk);
+          return;
+        }
+
         try {
           port.close();
         } catch (_) {}
-        controller.close();
-        return;
+        finishStream();
+        controller.error(new Error(msg.message || "Stream aborted"));
+      } catch (err) {
+        try {
+          port.close();
+        } catch (_) {}
+        finishStream();
+        controller.error(err);
       }
-
-      if (msg.type === "CHUNK") {
-        const chunk = msg.chunk instanceof Uint8Array ? msg.chunk : new Uint8Array(msg.chunk);
-        controller.enqueue(chunk);
-        return;
-      }
-
-      try {
-        port.close();
-      } catch (_) {}
-      controller.error(new Error(msg.message || "Stream aborted"));
     },
 
     cancel() {
@@ -153,8 +178,10 @@ self.addEventListener("fetch", (event) => {
       try {
         port.close();
       } catch (_) {}
+      finishStream();
     },
   });
 
+  event.waitUntil(streamDonePromise);
   event.respondWith(new Response(stream, { status: 200, headers }));
 });
