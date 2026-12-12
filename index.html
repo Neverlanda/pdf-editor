@@ -1188,6 +1188,8 @@
     let thumbQueue = [];
     let isProcessingThumbQueue = false;
     let thumbGenerationToken = 0;
+    let swRegistration = null;
+    let streamIdSeq = 0;
     let logEntries = [];
     let logErrorCount = 0;
 
@@ -1271,6 +1273,30 @@
       "INIT",
       `환경: ${navigator.userAgent.slice(0, 120)} | deviceMemory=${navigator.deviceMemory || "?"}GB | PDFLib=${typeof PDFLib !== "undefined"} | PDFJS=${typeof pdfjsLib !== "undefined"}`
     );
+
+    async function initServiceWorker() {
+      if (!("serviceWorker" in navigator) || !window.isSecureContext) {
+        appendLog("WARN", "SW", "Service Worker 미지원 또는 비보안 컨텍스트 — 일반 Blob 다운로드로 동작합니다.");
+        return;
+      }
+
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        appendLog("INFO", "SW", "스트리밍 다운로드 Service Worker 활성화 완료");
+      });
+
+      try {
+        swRegistration = await navigator.serviceWorker.register("./sw.js");
+        appendLog(
+          "INFO",
+          "SW",
+          `sw.js 등록 성공 (scope=${swRegistration.scope}, controlled=${Boolean(navigator.serviceWorker.controller)})`
+        );
+      } catch (err) {
+        appendLog("WARN", "SW", "sw.js 등록 실패 — 일반 Blob 다운로드로 폴백합니다", err);
+      }
+    }
+
+    initServiceWorker();
 
     function hexToRgb01(hex) {
       const clean = hex.replace("#", "");
@@ -1461,8 +1487,110 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
-      appendLog("INFO", "DOWNLOAD", `다운로드 요청: ${filename} (${formatBytes(blob.size)})`);
+      appendLog("INFO", "DOWNLOAD", `Blob 다운로드 요청: ${filename} (${formatBytes(blob.size)})`);
       setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+    function getActiveSwController() {
+      if (!("serviceWorker" in navigator) || !window.isSecureContext) return null;
+      return navigator.serviceWorker.controller || null;
+    }
+
+    async function streamDownloadBytes(bytes, filename, scope) {
+      const controller = getActiveSwController();
+      if (!controller) {
+        throw new Error("SW_NOT_READY");
+      }
+
+      const streamId = `${Date.now().toString(36)}_${++streamIdSeq}`;
+      const channel = new MessageChannel();
+      const port1 = channel.port1;
+      const chunkSize = 1024 * 1024;
+      let offset = 0;
+
+      const ackPromise = new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          reject(new Error("SW_ACK_TIMEOUT"));
+        }, 1500);
+
+        port1.onmessage = (msgEvent) => {
+          const msg = msgEvent.data;
+          if (!msg) return;
+
+          if (msg.type === "ACK" && msg.streamId === streamId) {
+            clearTimeout(timer);
+            resolve();
+            return;
+          }
+
+          if (msg.type === "PULL") {
+            if (offset >= bytes.byteLength) {
+              port1.postMessage({ type: "END" });
+              appendLog("INFO", scope, `스트리밍 저장 전송 완료: ${filename} (${formatBytes(bytes.byteLength)})`);
+              try {
+                port1.close();
+              } catch (_) {}
+              return;
+            }
+            const end = Math.min(bytes.byteLength, offset + chunkSize);
+            const chunk = bytes.slice(offset, end);
+            offset = end;
+            port1.postMessage({ type: "CHUNK", chunk }, [chunk.buffer]);
+            return;
+          }
+
+          if (msg.type === "CANCEL") {
+            appendLog("WARN", scope, `스트리밍 저장이 취소됨: ${filename} (${formatBytes(offset)}/${formatBytes(bytes.byteLength)})`);
+            try {
+              port1.close();
+            } catch (_) {}
+          }
+        };
+      });
+
+      controller.postMessage(
+        {
+          type: "REGISTER_DOWNLOAD",
+          streamId,
+          filename,
+          size: bytes.byteLength,
+          mimeType: "application/pdf",
+        },
+        [channel.port2]
+      );
+
+      await ackPromise;
+
+      const scopeBase = (swRegistration && swRegistration.scope) || new URL("./", window.location.href).href;
+      const downloadUrl = new URL(
+        `__pdf_stream_download__/${streamId}/${encodeURIComponent(filename)}`,
+        scopeBase
+      ).href;
+
+      const a = document.createElement("a");
+      a.href = downloadUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      appendLog("INFO", scope, `스트리밍 다운로드 시작: ${filename} (${formatBytes(bytes.byteLength)})`);
+    }
+
+    async function downloadPdfBytesSafely(bytes, filename, scope) {
+      if (getActiveSwController()) {
+        try {
+          await streamDownloadBytes(bytes, filename, scope);
+          return "stream";
+        } catch (err) {
+          appendLog("WARN", scope, `스트리밍 저장 실패, Blob 방식으로 폴백: ${err.message || err}`);
+        }
+      } else {
+        appendLog("WARN", scope, "Service Worker 미활성 상태 — 일반 Blob 다운로드로 진행합니다.");
+      }
+
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      triggerDownload(blob, filename);
+      return "blob";
     }
 
     async function buildBlankPdfBlob() {
@@ -1976,20 +2104,18 @@
       }
     }
 
-    async function buildScanOnlyPdfBlob(onProgress) {
+    async function buildScanOnlyPdfBytes(onProgress) {
       const outDoc = await PDFLib.PDFDocument.create();
       await appendScanPagesToPdf(outDoc, onProgress);
-      const bytes = await outDoc.save();
-      return new Blob([bytes], { type: "application/pdf" });
+      return await outDoc.save();
     }
 
-    async function buildMergedPdfBlob(onProgress) {
+    async function buildMergedPdfBytes(onProgress) {
       const outDoc = await PDFLib.PDFDocument.create();
       const copiedPages = await outDoc.copyPages(loadedPdfDoc, loadedPdfDoc.getPageIndices());
       copiedPages.forEach((p) => outDoc.addPage(p));
       await appendScanPagesToPdf(outDoc, onProgress);
-      const bytes = await outDoc.save();
-      return new Blob([bytes], { type: "application/pdf" });
+      return await outDoc.save();
     }
 
     modeTabs.addEventListener("click", (e) => {
@@ -2048,11 +2174,11 @@
       isGeneratingScanPdf = true;
       updateScanButtonsState();
       try {
-        const blob = await buildScanOnlyPdfBlob((cur, total) => {
+        const bytes = await buildScanOnlyPdfBytes((cur, total) => {
           showStatus(scanActionStatus, "warn", `스캔 사진 처리 중... (${cur} / ${total})`);
         });
         const filename = resolvePdfFilename(scanFileNameInput.value, sourceFileBaseName);
-        triggerDownload(blob, filename);
+        await downloadPdfBytesSafely(bytes, filename, "SCAN");
         showStatus(scanActionStatus, "info", `저장 완료: ${filename} (${scanItems.length}페이지)`);
       } catch (err) {
         console.error(err);
@@ -2069,11 +2195,11 @@
       isGeneratingScanPdf = true;
       updateScanButtonsState();
       try {
-        const blob = await buildMergedPdfBlob((cur, total) => {
+        const bytes = await buildMergedPdfBytes((cur, total) => {
           showStatus(scanActionStatus, "warn", `원본 PDF에 스캔 합치는 중... (${cur} / ${total})`);
         });
         const filename = resolvePdfFilename(scanFileNameInput.value, sourceFileBaseName);
-        triggerDownload(blob, filename);
+        await downloadPdfBytesSafely(bytes, filename, "SCAN");
         showStatus(
           scanActionStatus,
           "info",
@@ -2112,19 +2238,15 @@
       });
     }
 
-    function revokeSegmentDownload(seg) {
-      if (seg && seg.downloadUrl) {
-        URL.revokeObjectURL(seg.downloadUrl);
-        seg.downloadUrl = null;
-      }
-      if (seg) {
-        seg.downloadName = "";
-        seg.downloadSize = 0;
-      }
+    function clearSegmentResult(seg) {
+      if (!seg) return;
+      seg.pdfBytes = null;
+      seg.downloadName = "";
+      seg.downloadSize = 0;
     }
 
     function clearAllFlattenSegments() {
-      flattenSegments.forEach(revokeSegmentDownload);
+      flattenSegments.forEach(clearSegmentResult);
       flattenSegments = [];
     }
 
@@ -2135,7 +2257,7 @@
           id: ++flattenSegIdSeq,
           start: 1,
           end: totalPages,
-          downloadUrl: null,
+          pdfBytes: null,
           downloadName: "",
           downloadSize: 0,
         });
@@ -2168,19 +2290,19 @@
           id: ++flattenSegIdSeq,
           start: last.end + 1,
           end: totalPages,
-          downloadUrl: null,
+          pdfBytes: null,
           downloadName: "",
           downloadSize: 0,
         });
       } else if (last.start < last.end) {
         const mid = Math.floor((last.start + last.end) / 2);
         last.end = mid;
-        revokeSegmentDownload(last);
+        clearSegmentResult(last);
         flattenSegments.push({
           id: ++flattenSegIdSeq,
           start: mid + 1,
           end: totalPages,
-          downloadUrl: null,
+          pdfBytes: null,
           downloadName: "",
           downloadSize: 0,
         });
@@ -2350,7 +2472,7 @@
         delBtn.disabled = isFlatteningPdf || flattenSegments.length <= 1;
         delBtn.addEventListener("click", () => {
           if (isFlatteningPdf || flattenSegments.length <= 1) return;
-          revokeSegmentDownload(seg);
+          clearSegmentResult(seg);
           flattenSegments.splice(index, 1);
           renderFlattenSegments();
         });
@@ -2448,8 +2570,8 @@
           endSlot.caption.textContent = `끝 ${e}p`;
 
           if (changed) {
-            const hadDownload = Boolean(seg.downloadUrl);
-            revokeSegmentDownload(seg);
+            const hadDownload = Boolean(seg.pdfBytes);
+            clearSegmentResult(seg);
             if (hadDownload) {
               renderFlattenSegments();
               return;
@@ -2484,7 +2606,7 @@
         convertBtn.className = "btn btn-secondary split-convert-btn";
         convertBtn.style.padding = "10px 14px";
         convertBtn.style.fontSize = "0.92rem";
-        convertBtn.textContent = seg.downloadUrl ? "이 구간 다시 변환" : "이 구간 변환";
+        convertBtn.textContent = seg.pdfBytes ? "이 구간 다시 변환" : "이 구간 변환";
         convertBtn.disabled = isFlatteningPdf || !loadedPdfBytes;
         convertBtn.addEventListener("click", () => {
           if (isFlatteningPdf) return;
@@ -2493,7 +2615,7 @@
         });
         actionsWrap.appendChild(convertBtn);
 
-        if (seg.downloadUrl) {
+        if (seg.pdfBytes) {
           const readyBox = document.createElement("div");
           readyBox.className = "ready-box";
           readyBox.style.marginTop = "4px";
@@ -2508,19 +2630,19 @@
             const sizeWarn = document.createElement("div");
             sizeWarn.className = "ready-warn";
             sizeWarn.textContent =
-              "파일 크기가 180MB 이상입니다. 모바일 다운로드나 NotebookLM/Gemini 업로드가 실패하면 구간을 더 작게 나눠 변환해 보세요.";
+              "파일 크기가 180MB 이상입니다. 기기 저장은 되지만 NotebookLM / Gemini 파일당 업로드 제한(약 200MB)에 걸릴 수 있으니 필요시 구간을 나눠 보세요.";
             readyBox.appendChild(sizeWarn);
           }
 
-          const dlLink = document.createElement("a");
-          dlLink.className = "btn btn-primary";
-          dlLink.href = seg.downloadUrl;
-          dlLink.download = seg.downloadName;
-          dlLink.textContent = "변환된 PDF 저장하기";
-          dlLink.addEventListener("click", () => {
-            appendLog("INFO", "FLATTEN", `저장 링크 클릭: ${seg.downloadName} (${formatBytes(seg.downloadSize)})`);
+          const dlBtn = document.createElement("button");
+          dlBtn.type = "button";
+          dlBtn.className = "btn btn-primary";
+          dlBtn.textContent = "변환된 PDF 저장하기";
+          dlBtn.addEventListener("click", async () => {
+            if (!seg.pdfBytes) return;
+            await downloadPdfBytesSafely(seg.pdfBytes, seg.downloadName, "FLATTEN");
           });
-          readyBox.appendChild(dlLink);
+          readyBox.appendChild(dlBtn);
           actionsWrap.appendChild(readyBox);
         }
 
@@ -2543,7 +2665,7 @@
       flattenProgressText.textContent = `${prefix}${current} / ${total} 페이지 변환 중... (${pct}%)`;
     }
 
-    async function buildFlattenedImagePdfBlob(startPage, endPage, onProgress) {
+    async function buildFlattenedImagePdfBytes(startPage, endPage, onProgress) {
       if (typeof pdfjsLib === "undefined") {
         throw new Error("PDF_JS_MISSING");
       }
@@ -2644,15 +2766,14 @@
         appendLog("INFO", "FLATTEN", `PDF 조립(outDoc.save) 시작 (${targetCount}페이지)...`);
         const saveStart = performance.now();
         const outBytes = await outDoc.save();
-        const blob = new Blob([outBytes], { type: "application/pdf" });
         const totalSec = ((performance.now() - startTime) / 1000).toFixed(1);
         const saveSec = ((performance.now() - saveStart) / 1000).toFixed(1);
         appendLog(
           "INFO",
           "FLATTEN",
-          `변환 완료: 최종 크기=${formatBytes(blob.size)}, 전체=${totalSec}초 (조립=${saveSec}초)`
+          `변환 완료: 최종 크기=${formatBytes(outBytes.byteLength)}, 전체=${totalSec}초 (조립=${saveSec}초)`
         );
-        return blob;
+        return outBytes;
       } finally {
         canvas.width = 0;
         canvas.height = 0;
@@ -2698,14 +2819,14 @@
         `${prefix ? `${prefix} ` : ""}${seg.start}~${seg.end}페이지(${count}장)를 이미지로 변환하는 중입니다...`
       );
 
-      const blob = await buildFlattenedImagePdfBlob(seg.start, seg.end, (cur, total) => {
+      const pdfBytes = await buildFlattenedImagePdfBytes(seg.start, seg.end, (cur, total) => {
         updateFlattenProgress(cur, total, prefix);
       });
       const filename = buildSegmentFilename(seg);
-      revokeSegmentDownload(seg);
-      seg.downloadUrl = URL.createObjectURL(blob);
+      clearSegmentResult(seg);
+      seg.pdfBytes = pdfBytes;
       seg.downloadName = filename;
-      seg.downloadSize = blob.size;
+      seg.downloadSize = pdfBytes.byteLength;
     }
 
     async function runSegmentConversions(targetSegments) {
