@@ -629,6 +629,212 @@
       background: #f8fafc;
       border-left: 1px solid var(--border);
     }
+
+    .range-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .range-input {
+      width: 84px;
+      padding: 10px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      outline: none;
+    }
+
+    .range-input:focus {
+      border-color: var(--primary);
+    }
+
+    .range-sep {
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .split-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .split-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+
+    .split-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .split-card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .split-thumbs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .split-thumb-slot {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .split-thumb-frame {
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #f1f5f9;
+      border-radius: 6px;
+    }
+
+    .split-thumb-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .split-thumb-placeholder {
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 0 6px;
+    }
+
+    .split-thumb-caption {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .split-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .split-card-actions {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ready-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--success-bg);
+      border: 1.5px solid #a7f3d0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ready-meta {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--success-fg);
+      word-break: break-all;
+    }
+
+    .ready-warn {
+      font-size: 0.84rem;
+      color: var(--warn-fg);
+      background: var(--warn-bg);
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    a.btn {
+      text-decoration: none;
+    }
+
+    .log-details {
+      width: 100%;
+    }
+
+    .log-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1rem;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .log-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .log-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .log-badge.has-error {
+      background: var(--err-bg);
+      color: var(--err-fg);
+    }
+
+    .log-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      margin-bottom: 10px;
+    }
+
+    .log-viewer {
+      margin: 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      max-height: 260px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
   </style>
 </head>
 <body>
@@ -801,7 +1007,7 @@
     </div>
 
     <div id="flattenCard" class="card hidden">
-      <h2>2. 전체 페이지 통이미지 PDF 변환</h2>
+      <h2>2. 통이미지 PDF 변환</h2>
       <div id="flattenSummaryNote" class="info-banner">
         필기·주석을 각 페이지 이미지에 합치고 텍스트 레이어를 완전히 제거해 NotebookLM / Gemini 등에서 필기가 다른 슬라이드로 분리되는 문제를 해결합니다.
       </div>
@@ -812,6 +1018,15 @@
           <button type="button" class="bg-option" data-quality="compact">저용량</button>
           <button type="button" class="bg-option active" data-quality="standard">표준 (권장)</button>
           <button type="button" class="bg-option" data-quality="high">고화질</button>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <div class="option-label">변환 구간 설정 (시작·끝 페이지 미리보기)</div>
+        <div id="flattenSplitsList" class="split-list"></div>
+        <div class="split-toolbar">
+          <button id="addSplitBtn" type="button" class="chip-btn">+ 구간 추가</button>
+          <button id="resetSplitsBtn" type="button" class="chip-btn">전체 1구간으로 초기화</button>
         </div>
       </div>
 
@@ -832,12 +1047,13 @@
 
       <div class="action-stack" style="margin-top: 16px;">
         <button id="buildFlattenPdfBtn" type="button" class="btn btn-primary" disabled>
-          전체 페이지 통이미지 PDF로 저장
+          통이미지 PDF 변환 시작
         </button>
         <button id="cancelFlattenBtn" type="button" class="btn btn-outline hidden">
           변환 중단
         </button>
       </div>
+
       <div id="flattenActionStatus" class="status-box"></div>
     </div>
 
@@ -846,8 +1062,24 @@
       <ol class="guide-list">
         <li><strong>빈 페이지 템플릿:</strong> [빈 페이지] 탭에서 <strong>[빈 1페이지 PDF 저장]</strong>을 누른 뒤, 삼성 노트 <strong>더보기(⋮) → 페이지 템플릿</strong>에 추가하세요.</li>
         <li><strong>스캔 사진 PDF 변환:</strong> [스캔 사진 → PDF] 탭에서 휴대폰으로 찍은 스캔 사진을 여러 장 올리면, 기준 PDF 페이지 크기와 비율에 맞게 자동 조절된 PDF를 바로 저장할 수 있습니다.</li>
-        <li><strong>통이미지 PDF 변환:</strong> [통이미지 PDF] 탭에서 필기가 포함된 PDF 전체를 슬라이드별 한 장의 이미지로 구워 텍스트 레이어 없이 새 PDF로 저장합니다.</li>
+        <li><strong>통이미지 PDF 변환:</strong> [통이미지 PDF] 탭에서 원하는 페이지 구간으로 직접 나누고 시작·끝 페이지 미리보기를 확인한 뒤 변환하고, 각 구간 아래의 <strong>[변환된 PDF 저장하기]</strong> 버튼을 직접 눌러 저장하세요.</li>
       </ol>
+    </div>
+
+    <div id="logCard" class="card">
+      <details id="logDetails">
+        <summary class="log-summary">
+          <span>실행 · 오류 로그 확인</span>
+          <span id="logCountBadge" class="log-badge">0건</span>
+        </summary>
+        <div class="log-actions">
+          <button id="copyLogBtn" type="button" class="chip-btn" style="padding: 7px 12px; font-size: 0.84rem;">로그 복사</button>
+          <button id="downloadLogBtn" type="button" class="chip-btn" style="padding: 7px 12px; font-size: 0.84rem;">로그 저장 (.txt)</button>
+          <button id="clearLogBtn" type="button" class="chip-btn" style="padding: 7px 12px; font-size: 0.84rem;">비우기</button>
+        </div>
+        <pre id="logViewer" class="log-viewer">아직 기록된 로그가 없습니다.</pre>
+        <div id="logActionStatus" class="status-box"></div>
+      </details>
     </div>
   </div>
 
@@ -913,6 +1145,9 @@
     const flattenCard = document.getElementById("flattenCard");
     const flattenSummaryNote = document.getElementById("flattenSummaryNote");
     const flattenQualityOptions = document.getElementById("flattenQualityOptions");
+    const flattenSplitsList = document.getElementById("flattenSplitsList");
+    const addSplitBtn = document.getElementById("addSplitBtn");
+    const resetSplitsBtn = document.getElementById("resetSplitsBtn");
     const flattenFileNameInput = document.getElementById("flattenFileNameInput");
     const flattenProgressWrap = document.getElementById("flattenProgressWrap");
     const flattenProgressBar = document.getElementById("flattenProgressBar");
@@ -920,6 +1155,14 @@
     const buildFlattenPdfBtn = document.getElementById("buildFlattenPdfBtn");
     const cancelFlattenBtn = document.getElementById("cancelFlattenBtn");
     const flattenActionStatus = document.getElementById("flattenActionStatus");
+
+    const logDetails = document.getElementById("logDetails");
+    const logCountBadge = document.getElementById("logCountBadge");
+    const copyLogBtn = document.getElementById("copyLogBtn");
+    const downloadLogBtn = document.getElementById("downloadLogBtn");
+    const clearLogBtn = document.getElementById("clearLogBtn");
+    const logViewer = document.getElementById("logViewer");
+    const logActionStatus = document.getElementById("logActionStatus");
 
     let loadedPdfDoc = null;
     let loadedPdfBytes = null;
@@ -938,6 +1181,15 @@
     let selectedFlattenQuality = "standard";
     let isFlatteningPdf = false;
     let cancelFlattenRequested = false;
+    let flattenSegments = [];
+    let flattenSegIdSeq = 0;
+    let previewPdfJsDoc = null;
+    let pageThumbCache = new Map();
+    let thumbQueue = [];
+    let isProcessingThumbQueue = false;
+    let thumbGenerationToken = 0;
+    let logEntries = [];
+    let logErrorCount = 0;
 
     function showStatus(el, type, text) {
       el.className = `status-box ${type}`;
@@ -948,6 +1200,77 @@
       el.className = "status-box";
       el.textContent = "";
     }
+
+    function formatBytes(bytes) {
+      if (!Number.isFinite(bytes) || bytes < 0) return "0 B";
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function updateLogBadge() {
+      if (logErrorCount > 0) {
+        logCountBadge.classList.add("has-error");
+        logCountBadge.textContent = `오류 ${logErrorCount}건 / 총 ${logEntries.length}건`;
+      } else {
+        logCountBadge.classList.remove("has-error");
+        logCountBadge.textContent = `${logEntries.length}건`;
+      }
+    }
+
+    function appendLog(level, scope, message, err) {
+      const now = new Date();
+      const pad2 = (n) => String(n).padStart(2, "0");
+      const pad3 = (n) => String(n).padStart(3, "0");
+      const ts = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}.${pad3(now.getMilliseconds())}`;
+
+      let line = `[${ts}] [${level}] [${scope}] ${message}`;
+      if (err) {
+        const errName = err.name || "Error";
+        const errMsg = err.message || String(err);
+        line += ` -> ${errName}: ${errMsg}`;
+        if (err.stack) {
+          const stackLines = String(err.stack)
+            .split("\n")
+            .slice(0, 4)
+            .map((s) => `    ${s.trim()}`)
+            .join("\n");
+          if (stackLines) line += `\n${stackLines}`;
+        }
+      }
+
+      logEntries.push(line);
+      if (logEntries.length > 500) {
+        logEntries.shift();
+      }
+      if (level === "ERROR") {
+        logErrorCount += 1;
+      }
+
+      logViewer.textContent = logEntries.join("\n");
+      logViewer.scrollTop = logViewer.scrollHeight;
+      updateLogBadge();
+    }
+
+    window.addEventListener("error", (event) => {
+      appendLog(
+        "ERROR",
+        "GLOBAL",
+        `전역 스크립트 오류 (${event.filename || "inline"}:${event.lineno || 0})`,
+        event.error || new Error(event.message || "Unknown error")
+      );
+    });
+
+    window.addEventListener("unhandledrejection", (event) => {
+      const reason = event.reason instanceof Error ? event.reason : new Error(String(event.reason));
+      appendLog("ERROR", "GLOBAL", "처리되지 않은 비동기 작업 오류", reason);
+    });
+
+    appendLog(
+      "INFO",
+      "INIT",
+      `환경: ${navigator.userAgent.slice(0, 120)} | deviceMemory=${navigator.deviceMemory || "?"}GB | PDFLib=${typeof PDFLib !== "undefined"} | PDFJS=${typeof pdfjsLib !== "undefined"}`
+    );
 
     function hexToRgb01(hex) {
       const clean = hex.replace("#", "");
@@ -1082,25 +1405,40 @@
         scanFileNameInput.value = sourceFileBaseName;
         flattenFileNameInput.value = sourceFileBaseName;
 
+        thumbGenerationToken += 1;
+        thumbQueue = [];
+        pageThumbCache.clear();
+        await destroyPreviewPdfJsDoc();
+
         pageNumberInput.max = String(totalPages);
         totalPagesLabel.textContent = `/ ${totalPages} 페이지`;
         flattenSummaryNote.textContent =
-          `총 ${totalPages}페이지의 슬라이드와 필기·주석을 각 페이지 1장의 이미지로 합치고, 텍스트 레이어는 모두 제거해 새 PDF로 저장합니다.`;
+          `총 ${totalPages}페이지의 슬라이드와 필기·주석을 각 페이지 1장의 이미지로 합치고, 텍스트 레이어는 모두 제거해 새 PDF로 저장합니다. 아래에서 원하는 구간으로 직접 나눌 수 있습니다.`;
         clearStatus(flattenActionStatus);
 
         configCard.classList.remove("hidden");
         modeTabs.classList.remove("hidden");
         syncModeVisibility();
         updatePageDetails();
+        resetFlattenSegmentsToFull();
         updateFlattenButtonsState();
 
+        appendLog("INFO", "PDF", `PDF 로드 성공: ${file.name} (${formatBytes(file.size)}, ${totalPages}페이지)`);
         showStatus(fileStatus, "info", `불러오기 완료: ${file.name} (총 ${totalPages}페이지)`);
       } catch (err) {
         console.error(err);
+        appendLog("ERROR", "PDF", `PDF 로드 실패: ${file.name} (${formatBytes(file.size)})`, err);
         loadedPdfDoc = null;
         loadedPdfBytes = null;
+        totalPages = 0;
         scanFileNameInput.value = "";
         flattenFileNameInput.value = "";
+        thumbGenerationToken += 1;
+        thumbQueue = [];
+        pageThumbCache.clear();
+        await destroyPreviewPdfJsDoc();
+        clearAllFlattenSegments();
+        renderFlattenSegments();
         configCard.classList.add("hidden");
         modeTabs.classList.add("hidden");
         exportCard.classList.add("hidden");
@@ -1123,7 +1461,8 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      appendLog("INFO", "DOWNLOAD", `다운로드 요청: ${filename} (${formatBytes(blob.size)})`);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
 
     async function buildBlankPdfBlob() {
@@ -1242,6 +1581,7 @@
         showStatus(actionStatus, "info", `저장 완료: ${filename}`);
       } catch (err) {
         console.error(err);
+        appendLog("ERROR", "BLANK", "빈 PDF 생성 실패", err);
         showStatus(actionStatus, "error", "빈 PDF를 만드는 중 오류가 발생했습니다.");
       }
     });
@@ -1255,6 +1595,7 @@
         showStatus(actionStatus, "info", `저장 완료: ${filename}`);
       } catch (err) {
         console.error(err);
+        appendLog("ERROR", "BLANK", "빈 PNG 이미지 생성 실패", err);
         showStatus(actionStatus, "error", "빈 이미지를 만드는 중 오류가 발생했습니다.");
       }
     });
@@ -1276,6 +1617,7 @@
         showStatus(actionStatus, "info", "빈 PNG 이미지를 클립보드에 복사했습니다.");
       } catch (err) {
         console.error(err);
+        appendLog("ERROR", "BLANK", "클립보드 이미지 복사 실패", err);
         showStatus(
           actionStatus,
           "warn",
@@ -1306,6 +1648,9 @@
         btn.setAttribute("aria-selected", String(isActive));
       });
       syncModeVisibility();
+      if (tab === "flatten" && loadedPdfBytes && flattenSegments.length > 0) {
+        renderFlattenSegments();
+      }
     }
 
     function updateScanButtonsState() {
@@ -1482,6 +1827,7 @@
           addedCount += 1;
         } catch (err) {
           console.error(err);
+          appendLog("ERROR", "SCAN", `이미지 디코딩 실패: ${file.name}`, err);
           URL.revokeObjectURL(previewUrl);
         }
       }
@@ -1710,6 +2056,7 @@
         showStatus(scanActionStatus, "info", `저장 완료: ${filename} (${scanItems.length}페이지)`);
       } catch (err) {
         console.error(err);
+        appendLog("ERROR", "SCAN", "스캔 사진 PDF 생성 실패", err);
         showStatus(scanActionStatus, "error", "스캔 사진 PDF를 만드는 중 오류가 발생했습니다.");
       } finally {
         isGeneratingScanPdf = false;
@@ -1734,6 +2081,7 @@
         );
       } catch (err) {
         console.error(err);
+        appendLog("ERROR", "SCAN", "원본 PDF 뒤에 스캔 합치기 실패", err);
         showStatus(
           scanActionStatus,
           "error",
@@ -1746,21 +2094,469 @@
     });
 
     function updateFlattenButtonsState() {
-      buildFlattenPdfBtn.disabled = isFlatteningPdf || !loadedPdfBytes;
+      const noTarget = isFlatteningPdf || !loadedPdfBytes || flattenSegments.length === 0;
+      buildFlattenPdfBtn.disabled = noTarget;
+      addSplitBtn.disabled = isFlatteningPdf || !loadedPdfBytes || totalPages < 2;
+      resetSplitsBtn.disabled = isFlatteningPdf || !loadedPdfBytes;
+      buildFlattenPdfBtn.textContent =
+        flattenSegments.length > 1
+          ? `모든 구간 순서대로 변환 (${flattenSegments.length}개)`
+          : "통이미지 PDF 변환 시작";
+      updateAddSplitButtonLabel();
+      flattenSplitsList.querySelectorAll(".split-convert-btn, .split-del-btn").forEach((btn) => {
+        if (btn.classList.contains("split-del-btn")) {
+          btn.disabled = isFlatteningPdf || flattenSegments.length <= 1;
+        } else {
+          btn.disabled = isFlatteningPdf || !loadedPdfBytes;
+        }
+      });
     }
 
-    function updateFlattenProgress(current, total) {
+    function revokeSegmentDownload(seg) {
+      if (seg && seg.downloadUrl) {
+        URL.revokeObjectURL(seg.downloadUrl);
+        seg.downloadUrl = null;
+      }
+      if (seg) {
+        seg.downloadName = "";
+        seg.downloadSize = 0;
+      }
+    }
+
+    function clearAllFlattenSegments() {
+      flattenSegments.forEach(revokeSegmentDownload);
+      flattenSegments = [];
+    }
+
+    function resetFlattenSegmentsToFull() {
+      clearAllFlattenSegments();
+      if (totalPages > 0) {
+        flattenSegments.push({
+          id: ++flattenSegIdSeq,
+          start: 1,
+          end: totalPages,
+          downloadUrl: null,
+          downloadName: "",
+          downloadSize: 0,
+        });
+      }
+      renderFlattenSegments();
+    }
+
+    function updateAddSplitButtonLabel() {
+      if (flattenSegments.length === 0 || totalPages <= 0) {
+        addSplitBtn.textContent = "+ 구간 추가";
+        return;
+      }
+      const last = flattenSegments[flattenSegments.length - 1];
+      if (last.end < totalPages) {
+        addSplitBtn.textContent = `+ 다음 구간 추가 (${last.end + 1}~${totalPages})`;
+      } else {
+        addSplitBtn.textContent = "+ 구간 나누기";
+      }
+    }
+
+    function addNextFlattenSegment() {
+      if (isFlatteningPdf || totalPages <= 0) return;
+      if (flattenSegments.length === 0) {
+        resetFlattenSegmentsToFull();
+        return;
+      }
+      const last = flattenSegments[flattenSegments.length - 1];
+      if (last.end < totalPages) {
+        flattenSegments.push({
+          id: ++flattenSegIdSeq,
+          start: last.end + 1,
+          end: totalPages,
+          downloadUrl: null,
+          downloadName: "",
+          downloadSize: 0,
+        });
+      } else if (last.start < last.end) {
+        const mid = Math.floor((last.start + last.end) / 2);
+        last.end = mid;
+        revokeSegmentDownload(last);
+        flattenSegments.push({
+          id: ++flattenSegIdSeq,
+          start: mid + 1,
+          end: totalPages,
+          downloadUrl: null,
+          downloadName: "",
+          downloadSize: 0,
+        });
+      } else {
+        showStatus(flattenActionStatus, "warn", "마지막 구간이 1페이지만 남아 있어 더 나눌 수 없습니다.");
+        return;
+      }
+      clearStatus(flattenActionStatus);
+      renderFlattenSegments();
+    }
+
+    async function destroyPreviewPdfJsDoc() {
+      if (previewPdfJsDoc) {
+        const docToClose = previewPdfJsDoc;
+        previewPdfJsDoc = null;
+        try {
+          await docToClose.destroy();
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    }
+
+    async function getPreviewPdfJsDoc() {
+      if (typeof pdfjsLib === "undefined") {
+        throw new Error("PDF_JS_MISSING");
+      }
+      if (previewPdfJsDoc) return previewPdfJsDoc;
+      const loadingTask = pdfjsLib.getDocument({
+        data: loadedPdfBytes.slice(),
+        cMapUrl: `${PDFJS_ASSET_BASE}/cmaps/`,
+        cMapPacked: true,
+        standardFontDataUrl: `${PDFJS_ASSET_BASE}/standard_fonts/`,
+      });
+      previewPdfJsDoc = await loadingTask.promise;
+      return previewPdfJsDoc;
+    }
+
+    async function renderSinglePageThumb(pageNum) {
+      if (pageThumbCache.has(pageNum)) {
+        return pageThumbCache.get(pageNum);
+      }
+      const pdfJsDoc = await getPreviewPdfJsDoc();
+      const clampedPage = Math.max(1, Math.min(pdfJsDoc.numPages, pageNum));
+      const pdfPage = await pdfJsDoc.getPage(clampedPage);
+      const canvas = document.createElement("canvas");
+      try {
+        const baseViewport = pdfPage.getViewport({ scale: 1 });
+        const thumbScale = Math.min(1.5, 260 / Math.max(baseViewport.width, baseViewport.height));
+        const viewport = pdfPage.getViewport({ scale: Math.max(0.1, thumbScale) });
+        canvas.width = Math.max(1, Math.round(viewport.width));
+        canvas.height = Math.max(1, Math.round(viewport.height));
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        await pdfPage.render({
+          canvasContext: ctx,
+          viewport,
+          annotationMode: pdfjsLib.AnnotationMode ? pdfjsLib.AnnotationMode.ENABLE : 1,
+        }).promise;
+
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+        if (pageThumbCache.size >= 80) {
+          const oldestKey = pageThumbCache.keys().next().value;
+          pageThumbCache.delete(oldestKey);
+        }
+        pageThumbCache.set(clampedPage, dataUrl);
+        return dataUrl;
+      } finally {
+        canvas.width = 0;
+        canvas.height = 0;
+        pdfPage.cleanup();
+      }
+    }
+
+    function applyThumbToSlot(imgEl, placeholderEl, dataUrl) {
+      imgEl.src = dataUrl;
+      imgEl.style.display = "block";
+      placeholderEl.style.display = "none";
+    }
+
+    async function processThumbQueue() {
+      if (isProcessingThumbQueue) return;
+      isProcessingThumbQueue = true;
+      try {
+        while (thumbQueue.length > 0) {
+          if (isFlatteningPdf || !loadedPdfBytes) break;
+          const task = thumbQueue.shift();
+          if (task.token !== thumbGenerationToken) continue;
+          if (Number(task.imgEl.dataset.page) !== task.pageNum) continue;
+
+          try {
+            const dataUrl = await renderSinglePageThumb(task.pageNum);
+            if (task.token === thumbGenerationToken && Number(task.imgEl.dataset.page) === task.pageNum) {
+              applyThumbToSlot(task.imgEl, task.placeholderEl, dataUrl);
+            }
+          } catch (err) {
+            if (task.token === thumbGenerationToken && Number(task.imgEl.dataset.page) === task.pageNum) {
+              task.placeholderEl.textContent = "미리보기 실패";
+              task.placeholderEl.style.display = "block";
+              task.imgEl.style.display = "none";
+            }
+            appendLog("WARN", "PREVIEW", `미리보기 생성 실패 (p.${task.pageNum}): ${err.message || err}`);
+          }
+        }
+      } finally {
+        isProcessingThumbQueue = false;
+      }
+    }
+
+    function enqueueThumbTask(pageNum, imgEl, placeholderEl) {
+      imgEl.dataset.page = String(pageNum);
+      if (pageThumbCache.has(pageNum)) {
+        applyThumbToSlot(imgEl, placeholderEl, pageThumbCache.get(pageNum));
+        return;
+      }
+      imgEl.style.display = "none";
+      imgEl.removeAttribute("src");
+      placeholderEl.textContent = `${pageNum}p 로딩 중...`;
+      placeholderEl.style.display = "block";
+      thumbQueue.push({
+        pageNum,
+        imgEl,
+        placeholderEl,
+        token: thumbGenerationToken,
+      });
+      processThumbQueue();
+    }
+
+    function requestSegmentThumbnails(seg, startImgEl, startPlaceholderEl, endImgEl, endPlaceholderEl) {
+      if (activeTab !== "flatten" || !loadedPdfBytes || totalPages <= 0) return;
+      enqueueThumbTask(seg.start, startImgEl, startPlaceholderEl);
+      enqueueThumbTask(seg.end, endImgEl, endPlaceholderEl);
+    }
+
+    function buildSegmentFilename(seg) {
+      const baseName = resolvePdfFilename(flattenFileNameInput.value, sourceFileBaseName).replace(/\.pdf$/i, "");
+      const isSingleFull = flattenSegments.length === 1 && seg.start === 1 && seg.end === totalPages;
+      return isSingleFull ? `${baseName}.pdf` : `${baseName}_p${seg.start}-${seg.end}.pdf`;
+    }
+
+    function renderFlattenSegments() {
+      flattenSplitsList.innerHTML = "";
+      if (totalPages <= 0 || flattenSegments.length === 0) {
+        updateFlattenButtonsState();
+        return;
+      }
+
+      flattenSegments.forEach((seg, index) => {
+        const card = document.createElement("div");
+        card.className = "split-card";
+
+        const head = document.createElement("div");
+        head.className = "split-card-head";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "split-card-title";
+        const count = Math.max(1, seg.end - seg.start + 1);
+        titleEl.textContent = `구간 ${index + 1} · ${count}페이지 (${seg.start}~${seg.end}p)`;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "icon-btn danger split-del-btn";
+        delBtn.title = "구간 삭제";
+        delBtn.textContent = "✕";
+        delBtn.disabled = isFlatteningPdf || flattenSegments.length <= 1;
+        delBtn.addEventListener("click", () => {
+          if (isFlatteningPdf || flattenSegments.length <= 1) return;
+          revokeSegmentDownload(seg);
+          flattenSegments.splice(index, 1);
+          renderFlattenSegments();
+        });
+
+        head.appendChild(titleEl);
+        head.appendChild(delBtn);
+
+        const rangeRow = document.createElement("div");
+        rangeRow.className = "range-row";
+
+        const startInput = document.createElement("input");
+        startInput.className = "range-input";
+        startInput.type = "number";
+        startInput.min = "1";
+        startInput.max = String(totalPages);
+        startInput.value = String(seg.start);
+        startInput.inputMode = "numeric";
+        startInput.setAttribute("aria-label", `구간 ${index + 1} 시작 페이지`);
+
+        const sep = document.createElement("span");
+        sep.className = "range-sep";
+        sep.textContent = "~";
+
+        const endInput = document.createElement("input");
+        endInput.className = "range-input";
+        endInput.type = "number";
+        endInput.min = "1";
+        endInput.max = String(totalPages);
+        endInput.value = String(seg.end);
+        endInput.inputMode = "numeric";
+        endInput.setAttribute("aria-label", `구간 ${index + 1} 끝 페이지`);
+
+        const countHint = document.createElement("span");
+        countHint.style.fontSize = "0.84rem";
+        countHint.style.fontWeight = "600";
+        countHint.style.color = "var(--muted)";
+        countHint.textContent = `/ ${totalPages}p`;
+
+        rangeRow.appendChild(startInput);
+        rangeRow.appendChild(sep);
+        rangeRow.appendChild(endInput);
+        rangeRow.appendChild(countHint);
+
+        const thumbsGrid = document.createElement("div");
+        thumbsGrid.className = "split-thumbs";
+
+        const makeThumbSlot = (captionText) => {
+          const slot = document.createElement("div");
+          slot.className = "split-thumb-slot";
+          const frame = document.createElement("div");
+          frame.className = "split-thumb-frame";
+          const img = document.createElement("img");
+          img.alt = captionText;
+          const placeholder = document.createElement("span");
+          placeholder.className = "split-thumb-placeholder";
+          placeholder.textContent = "대기 중";
+          frame.appendChild(img);
+          frame.appendChild(placeholder);
+          const caption = document.createElement("div");
+          caption.className = "split-thumb-caption";
+          caption.textContent = captionText;
+          slot.appendChild(frame);
+          slot.appendChild(caption);
+          return { slot, img, placeholder, caption };
+        };
+
+        const startSlot = makeThumbSlot(`시작 ${seg.start}p`);
+        const endSlot = makeThumbSlot(`끝 ${seg.end}p`);
+        thumbsGrid.appendChild(startSlot.slot);
+        thumbsGrid.appendChild(endSlot.slot);
+
+        let debounceTimer = null;
+        const applyInputs = (strictClamp) => {
+          let s = parseInt(startInput.value, 10);
+          let e = parseInt(endInput.value, 10);
+
+          if (!strictClamp) {
+            if (Number.isNaN(s) || Number.isNaN(e)) return;
+            if (s < 1 || s > totalPages || e < 1 || e > totalPages || s > e) return;
+          } else {
+            if (Number.isNaN(s) || s < 1) s = 1;
+            if (s > totalPages) s = totalPages;
+            if (Number.isNaN(e) || e < 1) e = s;
+            if (e > totalPages) e = totalPages;
+            if (s > e) e = s;
+            startInput.value = String(s);
+            endInput.value = String(e);
+          }
+
+          const changed = seg.start !== s || seg.end !== e;
+          seg.start = s;
+          seg.end = e;
+          titleEl.textContent = `구간 ${index + 1} · ${e - s + 1}페이지 (${s}~${e}p)`;
+          startSlot.caption.textContent = `시작 ${s}p`;
+          endSlot.caption.textContent = `끝 ${e}p`;
+
+          if (changed) {
+            const hadDownload = Boolean(seg.downloadUrl);
+            revokeSegmentDownload(seg);
+            if (hadDownload) {
+              renderFlattenSegments();
+              return;
+            }
+            updateAddSplitButtonLabel();
+          }
+          requestSegmentThumbnails(seg, startSlot.img, startSlot.placeholder, endSlot.img, endSlot.placeholder);
+        };
+
+        startInput.addEventListener("input", () => {
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(() => applyInputs(false), 250);
+        });
+        endInput.addEventListener("input", () => {
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(() => applyInputs(false), 250);
+        });
+        startInput.addEventListener("change", () => {
+          clearTimeout(debounceTimer);
+          applyInputs(true);
+        });
+        endInput.addEventListener("change", () => {
+          clearTimeout(debounceTimer);
+          applyInputs(true);
+        });
+
+        const actionsWrap = document.createElement("div");
+        actionsWrap.className = "split-card-actions";
+
+        const convertBtn = document.createElement("button");
+        convertBtn.type = "button";
+        convertBtn.className = "btn btn-secondary split-convert-btn";
+        convertBtn.style.padding = "10px 14px";
+        convertBtn.style.fontSize = "0.92rem";
+        convertBtn.textContent = seg.downloadUrl ? "이 구간 다시 변환" : "이 구간 변환";
+        convertBtn.disabled = isFlatteningPdf || !loadedPdfBytes;
+        convertBtn.addEventListener("click", () => {
+          if (isFlatteningPdf) return;
+          applyInputs(true);
+          runSegmentConversions([seg]);
+        });
+        actionsWrap.appendChild(convertBtn);
+
+        if (seg.downloadUrl) {
+          const readyBox = document.createElement("div");
+          readyBox.className = "ready-box";
+          readyBox.style.marginTop = "4px";
+
+          const readyMeta = document.createElement("div");
+          readyMeta.className = "ready-meta";
+          readyMeta.textContent =
+            `준비 완료: ${seg.downloadName} (${seg.start}~${seg.end}p, ${formatBytes(seg.downloadSize)})`;
+          readyBox.appendChild(readyMeta);
+
+          if (seg.downloadSize >= 180 * 1024 * 1024) {
+            const sizeWarn = document.createElement("div");
+            sizeWarn.className = "ready-warn";
+            sizeWarn.textContent =
+              "파일 크기가 180MB 이상입니다. 모바일 다운로드나 NotebookLM/Gemini 업로드가 실패하면 구간을 더 작게 나눠 변환해 보세요.";
+            readyBox.appendChild(sizeWarn);
+          }
+
+          const dlLink = document.createElement("a");
+          dlLink.className = "btn btn-primary";
+          dlLink.href = seg.downloadUrl;
+          dlLink.download = seg.downloadName;
+          dlLink.textContent = "변환된 PDF 저장하기";
+          dlLink.addEventListener("click", () => {
+            appendLog("INFO", "FLATTEN", `저장 링크 클릭: ${seg.downloadName} (${formatBytes(seg.downloadSize)})`);
+          });
+          readyBox.appendChild(dlLink);
+          actionsWrap.appendChild(readyBox);
+        }
+
+        card.appendChild(head);
+        card.appendChild(rangeRow);
+        card.appendChild(thumbsGrid);
+        card.appendChild(actionsWrap);
+        flattenSplitsList.appendChild(card);
+
+        requestSegmentThumbnails(seg, startSlot.img, startSlot.placeholder, endSlot.img, endSlot.placeholder);
+      });
+
+      updateFlattenButtonsState();
+    }
+
+    function updateFlattenProgress(current, total, prefixText) {
       const pct = total > 0 ? Math.round((current / total) * 100) : 0;
       flattenProgressBar.style.width = `${pct}%`;
-      flattenProgressText.textContent = `${current} / ${total} 페이지 변환 중... (${pct}%)`;
+      const prefix = prefixText ? `${prefixText} · ` : "";
+      flattenProgressText.textContent = `${prefix}${current} / ${total} 페이지 변환 중... (${pct}%)`;
     }
 
-    async function buildFlattenedImagePdfBlob(onProgress) {
+    async function buildFlattenedImagePdfBlob(startPage, endPage, onProgress) {
       if (typeof pdfjsLib === "undefined") {
         throw new Error("PDF_JS_MISSING");
       }
 
       const preset = FLATTEN_PRESETS[selectedFlattenQuality] || FLATTEN_PRESETS.standard;
+      const targetCount = endPage - startPage + 1;
+      const startTime = performance.now();
+      appendLog(
+        "INFO",
+        "FLATTEN",
+        `변환 시작: ${startPage}~${endPage}페이지 (${targetCount}장), 화질=${selectedFlattenQuality} (${preset.dpi}DPI, max=${preset.maxLongSide}px, q=${preset.jpegQuality})`
+      );
+
       const loadingTask = pdfjsLib.getDocument({
         data: loadedPdfBytes.slice(),
         cMapUrl: `${PDFJS_ASSET_BASE}/cmaps/`,
@@ -1775,13 +2571,14 @@
       try {
         pdfJsDoc = await loadingTask.promise;
         const outDoc = await PDFLib.PDFDocument.create();
-        const pageCount = pdfJsDoc.numPages;
+        const maxPage = Math.min(endPage, pdfJsDoc.numPages);
 
-        for (let pageNum = 1; pageNum <= pageCount; pageNum++) {
+        for (let pageNum = startPage; pageNum <= maxPage; pageNum++) {
           if (cancelFlattenRequested) {
             throw new Error("FLATTEN_CANCELLED");
           }
-          if (onProgress) onProgress(pageNum, pageCount);
+          const processed = pageNum - startPage + 1;
+          if (onProgress) onProgress(processed, targetCount);
 
           const pdfPage = await pdfJsDoc.getPage(pageNum);
           try {
@@ -1823,13 +2620,39 @@
               width: baseViewport.width,
               height: baseViewport.height,
             });
+
+            if (processed % 25 === 0 || pageNum === maxPage) {
+              appendLog(
+                "INFO",
+                "FLATTEN",
+                `진행 ${processed}/${targetCount} (p.${pageNum}, ${canvas.width}x${canvas.height}, JPG=${formatBytes(jpgBytes.byteLength)})`
+              );
+            }
+          } catch (pageErr) {
+            appendLog(
+              "ERROR",
+              "FLATTEN",
+              `페이지 ${pageNum} 처리 실패 (${canvas.width}x${canvas.height})`,
+              pageErr
+            );
+            throw pageErr;
           } finally {
             pdfPage.cleanup();
           }
         }
 
+        appendLog("INFO", "FLATTEN", `PDF 조립(outDoc.save) 시작 (${targetCount}페이지)...`);
+        const saveStart = performance.now();
         const outBytes = await outDoc.save();
-        return new Blob([outBytes], { type: "application/pdf" });
+        const blob = new Blob([outBytes], { type: "application/pdf" });
+        const totalSec = ((performance.now() - startTime) / 1000).toFixed(1);
+        const saveSec = ((performance.now() - saveStart) / 1000).toFixed(1);
+        appendLog(
+          "INFO",
+          "FLATTEN",
+          `변환 완료: 최종 크기=${formatBytes(blob.size)}, 전체=${totalSec}초 (조립=${saveSec}초)`
+        );
+        return blob;
       } finally {
         canvas.width = 0;
         canvas.height = 0;
@@ -1847,40 +2670,83 @@
       selectedFlattenQuality = btn.dataset.quality;
     });
 
+    addSplitBtn.addEventListener("click", () => {
+      addNextFlattenSegment();
+    });
+
+    resetSplitsBtn.addEventListener("click", () => {
+      if (isFlatteningPdf || totalPages <= 0) return;
+      clearStatus(flattenActionStatus);
+      resetFlattenSegmentsToFull();
+    });
+
     cancelFlattenBtn.addEventListener("click", () => {
       if (!isFlatteningPdf) return;
       cancelFlattenRequested = true;
       cancelFlattenBtn.disabled = true;
+      appendLog("WARN", "FLATTEN", "사용자가 변환 중단을 요청함");
       showStatus(flattenActionStatus, "warn", "변환 중단을 요청했습니다. 현재 페이지를 마친 뒤 중단합니다...");
     });
 
-    buildFlattenPdfBtn.addEventListener("click", async () => {
-      if (isFlatteningPdf || !loadedPdfBytes) return;
+    async function convertSingleSegment(seg, segIndex, totalSegCount) {
+      const count = seg.end - seg.start + 1;
+      const prefix = totalSegCount > 1 ? `[구간 ${segIndex + 1}/${totalSegCount}]` : "";
+      updateFlattenProgress(0, count, prefix);
+      showStatus(
+        flattenActionStatus,
+        "warn",
+        `${prefix ? `${prefix} ` : ""}${seg.start}~${seg.end}페이지(${count}장)를 이미지로 변환하는 중입니다...`
+      );
+
+      const blob = await buildFlattenedImagePdfBlob(seg.start, seg.end, (cur, total) => {
+        updateFlattenProgress(cur, total, prefix);
+      });
+      const filename = buildSegmentFilename(seg);
+      revokeSegmentDownload(seg);
+      seg.downloadUrl = URL.createObjectURL(blob);
+      seg.downloadName = filename;
+      seg.downloadSize = blob.size;
+    }
+
+    async function runSegmentConversions(targetSegments) {
+      if (isFlatteningPdf || !loadedPdfBytes || !targetSegments || targetSegments.length === 0) return;
 
       isFlatteningPdf = true;
       cancelFlattenRequested = false;
+      thumbQueue = [];
+      await destroyPreviewPdfJsDoc();
       updateFlattenButtonsState();
       flattenProgressWrap.classList.remove("hidden");
       cancelFlattenBtn.classList.remove("hidden");
       cancelFlattenBtn.disabled = false;
-      updateFlattenProgress(0, totalPages);
-      showStatus(flattenActionStatus, "warn", "전체 페이지를 이미지로 변환하는 중입니다...");
 
+      let completedCount = 0;
       try {
-        const blob = await buildFlattenedImagePdfBlob((cur, total) => {
-          updateFlattenProgress(cur, total);
-        });
-        const filename = resolvePdfFilename(flattenFileNameInput.value, sourceFileBaseName);
-        triggerDownload(blob, filename);
+        for (let i = 0; i < targetSegments.length; i++) {
+          const seg = targetSegments[i];
+          await convertSingleSegment(seg, i, targetSegments.length);
+          completedCount += 1;
+          renderFlattenSegments();
+        }
         showStatus(
           flattenActionStatus,
           "info",
-          `저장 완료: ${filename} (총 ${totalPages}페이지, 텍스트 없는 통이미지 PDF)`
+          targetSegments.length > 1
+            ? `${completedCount}개 구간 변환 완료! 각 구간 아래의 [변환된 PDF 저장하기] 버튼을 직접 눌러 저장하세요.`
+            : "변환 완료! 해당 구간 아래의 [변환된 PDF 저장하기] 버튼을 직접 눌러 저장하세요."
         );
       } catch (err) {
         if (err && err.message === "FLATTEN_CANCELLED") {
-          showStatus(flattenActionStatus, "warn", "통이미지 PDF 변환이 중단되었습니다.");
+          appendLog("WARN", "FLATTEN", "통이미지 PDF 변환이 중단되었습니다.");
+          showStatus(
+            flattenActionStatus,
+            "warn",
+            completedCount > 0
+              ? `변환이 중단되었습니다. 먼저 완료된 ${completedCount}개 구간은 아래에서 저장할 수 있습니다.`
+              : "통이미지 PDF 변환이 중단되었습니다."
+          );
         } else if (err && err.message === "PDF_JS_MISSING") {
+          appendLog("ERROR", "FLATTEN", "PDF.js 라이브러리 미로드", err);
           showStatus(
             flattenActionStatus,
             "error",
@@ -1888,10 +2754,11 @@
           );
         } else {
           console.error(err);
+          appendLog("ERROR", "FLATTEN", "통이미지 PDF 변환 중 오류 발생", err);
           showStatus(
             flattenActionStatus,
             "error",
-            "통이미지 PDF 변환 중 오류가 발생했습니다. 화질을 낮추거나 파일 상태를 확인해 주세요."
+            "통이미지 PDF 변환 중 오류가 발생했습니다. 아래 [실행 · 오류 로그 확인]에서 원인을 확인하거나 구간을 더 작게 나눠 보세요."
           );
         }
       } finally {
@@ -1900,8 +2767,45 @@
         cancelFlattenBtn.classList.add("hidden");
         cancelFlattenBtn.disabled = false;
         flattenProgressWrap.classList.add("hidden");
-        updateFlattenButtonsState();
+        renderFlattenSegments();
       }
+    }
+
+    buildFlattenPdfBtn.addEventListener("click", () => {
+      if (isFlatteningPdf || !loadedPdfBytes || flattenSegments.length === 0) return;
+      runSegmentConversions(flattenSegments.slice());
+    });
+
+    copyLogBtn.addEventListener("click", async () => {
+      if (logEntries.length === 0) {
+        showStatus(logActionStatus, "warn", "복사할 로그가 없습니다.");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(logEntries.join("\n"));
+        showStatus(logActionStatus, "info", "로그를 클립보드에 복사했습니다.");
+      } catch (err) {
+        appendLog("ERROR", "LOG", "로그 클립보드 복사 실패", err);
+        showStatus(logActionStatus, "warn", "자동 복사가 차단되었습니다. [로그 저장 (.txt)] 버튼을 이용해 주세요.");
+      }
+    });
+
+    downloadLogBtn.addEventListener("click", () => {
+      if (logEntries.length === 0) {
+        showStatus(logActionStatus, "warn", "저장할 로그가 없습니다.");
+        return;
+      }
+      const blob = new Blob([logEntries.join("\n") + "\n"], { type: "text/plain;charset=utf-8" });
+      triggerDownload(blob, "pdf-editor-log.txt");
+      showStatus(logActionStatus, "info", "로그 파일(pdf-editor-log.txt)을 저장했습니다.");
+    });
+
+    clearLogBtn.addEventListener("click", () => {
+      logEntries = [];
+      logErrorCount = 0;
+      logViewer.textContent = "아직 기록된 로그가 없습니다.";
+      clearStatus(logActionStatus);
+      updateLogBadge();
     });
   </script>
 </body>
